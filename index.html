@@ -48,6 +48,8 @@
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
+      max-width: 100%;
       background-color: var(--bg-obsidian);
       color: var(--text-primary);
       font-family: var(--font-sans);
@@ -63,23 +65,27 @@
     .app-header {
       background: linear-gradient(180deg, #161a17 0%, #0e110f 100%);
       border-bottom: 1px solid var(--border-gold);
-      padding: 14px 24px;
+      padding: 12px 16px;
+      width: 100%;
+      max-width: 100%;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
     }
 
     .brand-wrap {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 260px;
     }
 
     .heraldry-badge {
-      width: 52px;
-      height: 52px;
+      width: 46px;
+      height: 46px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -93,24 +99,31 @@
       display: flex;
       flex-direction: column;
       gap: 2px;
+      min-width: 0;
+      flex: 1 1 auto;
     }
 
     .brand-kicker {
       font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.09em;
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--gold-primary);
       text-shadow: 0 1px 0 rgba(0, 0, 0, 0.85);
+      overflow-wrap: break-word;
+      word-wrap: break-word;
     }
 
     .brand-title {
       margin: 0;
-      font-size: 17.5px;
+      font-size: clamp(14px, 2.2vw, 17.5px);
       font-weight: 700;
       letter-spacing: -0.01em;
+      line-height: 1.25;
       color: var(--text-primary);
       text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9);
+      overflow-wrap: break-word;
+      word-wrap: break-word;
     }
 
     .header-tools {
@@ -118,30 +131,36 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
+      max-width: 100%;
     }
 
     .tab-bar {
       background-color: var(--bg-surface);
       border-bottom: 1px solid var(--border-subtle);
-      padding: 0 24px;
+      padding: 6px 16px;
+      width: 100%;
+      max-width: 100%;
       display: flex;
       flex-wrap: wrap;
-      gap: 4px;
+      gap: 6px;
     }
 
     .tab-btn {
       background: transparent;
-      border: none;
+      border: 1px solid transparent;
       border-bottom: 2px solid transparent;
       color: var(--text-secondary);
       font-family: var(--font-sans);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
-      padding: 12px 16px;
+      min-height: 40px;
+      padding: 8px 12px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      max-width: 100%;
+      text-align: left;
       transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
 
@@ -163,19 +182,41 @@
       background-color: var(--olive-dark);
       color: var(--gold-bright);
       border: 1px solid var(--border-gold);
+      flex-shrink: 0;
     }
 
     /* =========================================================================
        3. WORKSPACE LAYOUT & CARDS
        ========================================================================= */
     .workspace {
+      width: 100%;
       max-width: 1560px;
       margin: 0 auto;
-      padding: 20px 24px 52px 24px;
+      padding: 16px 16px 48px 16px;
+    }
+
+    @media (min-width: 768px) {
+      .app-header {
+        padding: 14px 24px;
+      }
+      .tab-bar {
+        padding: 0 24px;
+        gap: 4px;
+      }
+      .tab-btn {
+        padding: 11px 15px;
+        font-size: 13px;
+      }
+      .workspace {
+        padding: 20px 24px 52px 24px;
+      }
     }
 
     .tab-panel {
       display: none;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
     }
 
     .tab-panel.active {
@@ -186,15 +227,25 @@
       background-color: var(--bg-elevated);
       border: 1px solid var(--border-strong);
       border-left: 4px solid var(--gold-primary);
-      padding: 11px 15px;
-      margin-bottom: 20px;
+      padding: 11px 14px;
+      margin-bottom: 18px;
       font-size: 13px;
       color: var(--text-secondary);
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+    }
+
+    .doctrine-banner > div {
+      min-width: 0;
+      flex: 1 1 280px;
     }
 
     .doctrine-banner strong {
@@ -208,21 +259,42 @@
 
     .synth-layout {
       display: grid;
-      grid-template-columns: minmax(380px, 500px) minmax(0, 1fr);
-      gap: 20px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
       align-items: start;
+      width: 100%;
+      max-width: 100%;
     }
 
-    @media (max-width: 1120px) {
+    @media (min-width: 960px) {
       .synth-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        gap: 20px;
       }
+    }
+
+    .synth-left,
+    .synth-right {
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
     }
 
     .card {
       background-color: var(--bg-surface);
       border: 1px solid var(--border-subtle);
-      padding: 18px;
+      padding: 14px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 18px;
+      }
     }
 
     .card + .card {
@@ -231,12 +303,14 @@
 
     .card-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px 12px;
       padding-bottom: 10px;
       margin-bottom: 14px;
       border-bottom: 1px solid var(--border-subtle);
+      min-width: 0;
     }
 
     .card-title {
@@ -247,12 +321,15 @@
       letter-spacing: 0.06em;
       color: var(--gold-bright);
       text-shadow: 0 1px 0 rgba(0, 0, 0, 0.85);
+      min-width: 0;
+      overflow-wrap: break-word;
     }
 
     .card-kicker {
       font-family: var(--font-mono);
       font-size: 11px;
       color: var(--text-muted);
+      flex-shrink: 0;
     }
 
     /* =========================================================================
@@ -260,6 +337,9 @@
        ========================================================================= */
     .field-group {
       margin-bottom: 14px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
     }
 
     .field-group:last-child {
@@ -268,12 +348,15 @@
 
     .field-label {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 4px 8px;
       font-size: 12px;
       font-weight: 600;
       color: var(--text-secondary);
       margin-bottom: 6px;
+      min-width: 0;
     }
 
     .field-hint {
@@ -285,14 +368,25 @@
 
     .row-flex {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       align-items: stretch;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .row-flex > input[type="text"] {
+      flex: 1 1 180px;
+      min-width: 0;
     }
 
     input[type="text"],
     select,
     textarea {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       background-color: var(--bg-input);
       border: 1px solid var(--border-strong);
       color: var(--text-primary);
@@ -321,13 +415,17 @@
       font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 600;
-      padding: 8px 12px;
+      min-height: 36px;
+      padding: 7px 11px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      white-space: nowrap;
+      max-width: 100%;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.25;
       transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
 
@@ -369,8 +467,33 @@
     }
 
     .btn-sm {
+      min-height: 32px;
       padding: 5px 9px;
       font-size: 11.5px;
+    }
+
+    .obj-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .obj-check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      min-width: 0;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
     }
 
     .obj-checklist {
@@ -411,8 +534,24 @@
 
     .d-sliders-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
       gap: 8px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    @media (max-width: 360px) {
+      .d-sliders-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .d-slider-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      padding: 8px 10px;
+      min-width: 0;
+      max-width: 100%;
     }
 
     @media (max-width: 560px) {
@@ -464,6 +603,129 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .bos-priority-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(105px, 128px);
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 10px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    @media (max-width: 360px) {
+      .bos-priority-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bos-priority-row.tier-primary {
+      border-color: var(--border-gold);
+      background-color: var(--gold-tint);
+    }
+
+    .bos-priority-row.tier-secondary {
+      border-color: var(--olive-bright);
+      background-color: var(--olive-tint);
+    }
+
+    .bos-priority-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      min-width: 0;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+
+    .bos-priority-select {
+      padding: 5px 7px;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      width: 100%;
+      min-width: 0;
+    }
+
+    /* =========================================================================
+       5. SYNTHESIZED OPERATION BRIEF OUTPUT
+       ========================================================================= */
+    .brief-hero {
+      background: linear-gradient(135deg, #171d18 0%, #101411 100%);
+      border: 1px solid var(--border-gold);
+      padding: 15px 16px;
+      margin-bottom: 18px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+
+    .brief-hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px 12px;
+      margin-bottom: 10px;
+      min-width: 0;
+    }
+
+    .brief-hero-top > div {
+      min-width: 0;
+      flex: 1 1 200px;
+    }
+
+    .brief-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-primary);
+      margin-bottom: 4px;
+      overflow-wrap: break-word;
+    }
+
+    .brief-codename {
+      margin: 0;
+      font-size: clamp(19px, 3vw, 24px);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.25;
+      color: var(--text-primary);
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9);
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+
+    .env-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      background-color: var(--olive-dark);
+      border: 1px solid var(--olive-bright);
+      color: var(--text-primary);
+      max-width: 100%;
+      overflow-wrap: break-word;
+    }
+
+    .brief-summary {
+      margin: 0 0 12px 0;
+      font-size: 13.5px;
+      line-height: 1.58;
+      color: var(--text-primary);
+      overflow-wrap: break-word;
+      word-wrap: break-word;
     }
 
     .bos-priority-row {
@@ -604,6 +866,120 @@
       margin-bottom: 18px;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--border-subtle);
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .brief-section {
+      margin-top: 18px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .brief-section h3 {
+      margin: 0 0 10px 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--gold-bright);
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 5px;
+      overflow-wrap: break-word;
+    }
+
+    .phases-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    @media (max-width: 760px) {
+      .phases-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .phase-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--olive-bright);
+      padding: 10px 12px;
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+
+    .phase-box-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      margin-bottom: 4px;
+    }
+
+    .phase-box p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .table-scroll-hint {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .table-scroll {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-input);
+    }
+
+    table.tactical-table {
+      width: 100%;
+      min-width: 560px;
+      border-collapse: collapse;
+      font-size: 12px;
+      line-height: 1.42;
+    }
+
+    table.tactical-table.matrix-wide-table {
+      min-width: 1180px;
+    }
+
+    table.tactical-table th {
+      background-color: var(--bg-elevated);
+      color: var(--gold-bright);
+      font-weight: 700;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-gold);
+      border-right: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    table.tactical-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      vertical-align: top;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
     }
 
     .brief-section {
@@ -745,12 +1121,16 @@
       border: 1px solid var(--border-subtle);
       padding: 14px 16px;
       margin-bottom: 16px;
+      width: 100%;
+      max-width: 100%;
     }
 
     .library-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
+      width: 100%;
+      max-width: 100%;
     }
 
     @media (max-width: 1180px) {
@@ -773,6 +1153,10 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
     }
 
     .lib-card.selected-compare {
@@ -791,8 +1175,11 @@
     .compare-panel {
       background-color: var(--bg-surface);
       border: 1px solid var(--border-gold);
-      padding: 16px;
+      padding: 14px;
       margin-top: 20px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
     }
 
     /* =========================================================================
@@ -807,16 +1194,22 @@
       flex-wrap: wrap;
       gap: 12px;
       align-items: flex-end;
+      width: 100%;
+      max-width: 100%;
     }
 
     .filter-col {
       flex: 1 1 200px;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .catalog-cards {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
+      width: 100%;
+      max-width: 100%;
     }
 
     @media (max-width: 1180px) {
@@ -839,6 +1232,10 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
       transition: border-color 0.15s ease;
     }
 
@@ -895,6 +1292,63 @@
       background-color: var(--bg-elevated);
       border: 1px solid var(--border-gold);
       padding: 14px 16px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+
+    .focus-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .focus-card-item {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      padding: 10px 12px;
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+
+    .focus-card-item.highlight {
+      border-color: var(--border-gold);
+      background-color: var(--gold-tint);
+    }
+
+    /* =========================================================================
+       8. MODAL & TOAST
+       ========================================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(4, 6, 5, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 880px;
+      max-height: 90vh;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-gold);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
     }
 
     /* =========================================================================
@@ -950,7 +1404,8 @@
 
     .modal-code {
       width: 100%;
-      min-height: 340px;
+      max-width: 100%;
+      min-height: 240px;
       font-family: var(--font-mono);
       font-size: 11.5px;
       line-height: 1.45;
@@ -972,8 +1427,11 @@
 
     .toast-banner {
       position: fixed;
-      bottom: 18px;
-      right: 18px;
+      bottom: 14px;
+      right: 14px;
+      left: 14px;
+      max-width: 420px;
+      margin-left: auto;
       background-color: var(--bg-elevated);
       border: 1px solid var(--gold-primary);
       color: var(--text-primary);
@@ -982,6 +1440,7 @@
       padding: 10px 14px;
       z-index: 1200;
       display: none;
+      overflow-wrap: break-word;
     }
 
     .toast-banner.show {
@@ -1292,6 +1751,10 @@
           <h2 class="card-title">Side-by-Side Operation Comparison Table</h2>
           <span class="card-kicker" id="compareStatusLabel">2 OPERATIONS SELECTED</span>
         </div>
+        <div class="table-scroll-hint">
+          <span>Scroll horizontally on narrow screens to inspect full comparison columns</span>
+          <span>&larr; SWIPE &rarr;</span>
+        </div>
         <div class="table-scroll" id="compareTableContainer"></div>
       </div>
     </section>
@@ -1332,10 +1795,18 @@
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">10&times;10 5D &amp; Reverse 5D vs. Battle Operating Systems Matrix Explorer</h2>
-          <span class="card-kicker">CLICK ANY CELL TO INSPECT</span>
+          <span class="card-kicker">FOCUS CARDS OR FULL MATRIX</span>
         </div>
 
         <div class="filter-strip" style="margin-bottom: 14px;">
+          <div class="filter-col">
+            <label class="field-label" for="matrixViewMode">Display Mode</label>
+            <select id="matrixViewMode">
+              <option value="both">Responsive Focus Cards + Full 10&times;10 Table</option>
+              <option value="cards">Compact Focus Cards Only (Mobile-Friendly)</option>
+              <option value="table">Full 10&times;10 Cross-Reference Table Only</option>
+            </select>
+          </div>
           <div class="filter-col">
             <label class="field-label" for="matrixSearchInput">Keyword Filter</label>
             <input type="text" id="matrixSearchInput" placeholder="Highlight cells matching keyword..." />
@@ -1357,7 +1828,15 @@
           </div>
         </div>
 
-        <div class="table-scroll" id="matrixTableContainer"></div>
+        <div id="matrixFocusCardsWrap" style="margin-bottom: 16px;"></div>
+
+        <div id="matrixTableSection">
+          <div class="table-scroll-hint">
+            <span>Full 10&times;10 Cross-Reference Grid (Scroll horizontally to view all 10 D-pillars)</span>
+            <span>&larr; SWIPE &rarr;</span>
+          </div>
+          <div class="table-scroll" id="matrixTableContainer"></div>
+        </div>
 
         <div class="cell-inspector" id="matrixCellInspector">
           <div class="cat-num">INTERSECTION INSPECTOR</div>
@@ -2844,17 +3323,57 @@
          7. RENDERING: TAB 4 (10x10 MATRIX EXPLORER WITH CELL INSPECTOR)
          ===================================================================== */
       function renderMatrixView() {
+        const viewMode = document.getElementById("matrixViewMode").value;
         const search = (document.getElementById("matrixSearchInput").value || "").trim().toLowerCase();
         const bosFilter = document.getElementById("matrixFilterBos").value;
         const highlightD = document.getElementById("matrixHighlightD").value;
         const container = document.getElementById("matrixTableContainer");
+        const focusWrap = document.getElementById("matrixFocusCardsWrap");
+        const tableSection = document.getElementById("matrixTableSection");
 
         const rows = bosFilter === "ALL"
           ? BOS_CATALOG
           : BOS_CATALOG.filter((b) => b.id === bosFilter);
 
+        focusWrap.style.display = (viewMode === "table") ? "none" : "block";
+        tableSection.style.display = (viewMode === "cards") ? "none" : "block";
+
+        if (viewMode !== "table") {
+          const activeDList = highlightD !== "NONE" ? [highlightD] : ALL_D_PILLARS;
+          focusWrap.innerHTML = rows.map((b) => {
+            const matchingPillars = activeDList.filter((d) => {
+              if (!search) return true;
+              const txt = (b.cells[d] || "").toLowerCase();
+              return txt.includes(search) || d.toLowerCase().includes(search) || b.name.toLowerCase().includes(search);
+            });
+            return `
+              <div class="card" style="margin-bottom: 12px; padding: 14px;">
+                <div class="card-header" style="margin-bottom: 10px; padding-bottom: 8px;">
+                  <h3 class="card-title">${esc(b.name)}</h3>
+                  <span class="card-kicker">${matchingPillars.length} DIRECTIVES</span>
+                </div>
+                <p style="margin: 0 0 10px 0; font-size: 12px; color: var(--text-muted);">${esc(b.definition)}</p>
+                <div class="focus-cards-grid">
+                  ${matchingPillars.map((d) => {
+                    const txt = b.cells[d] || "";
+                    const isHl = (highlightD === d) || (search && txt.toLowerCase().includes(search));
+                    return `
+                      <div class="focus-card-item matrix-cell-btn ${isHl ? "highlight" : ""}" data-inspect-bos="${esc(b.id)}" data-inspect-d="${esc(d)}">
+                        <div class="cat-num">${esc(d.toUpperCase())}</div>
+                        <div style="font-size: 12.5px; color: var(--text-primary);">${esc(txt)}</div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            `;
+          }).join("");
+        } else {
+          focusWrap.innerHTML = "";
+        }
+
         container.innerHTML = `
-          <table class="tactical-table">
+          <table class="tactical-table matrix-wide-table">
             <thead>
               <tr>
                 <th>Battle Operating System</th>
@@ -2883,7 +3402,7 @@
           </table>
         `;
 
-        container.querySelectorAll("[data-inspect-bos]").forEach((cell) => {
+        document.querySelectorAll("#panel-matrix [data-inspect-bos]").forEach((cell) => {
           cell.addEventListener("click", () => {
             const bosId = cell.getAttribute("data-inspect-bos");
             const dKey = cell.getAttribute("data-inspect-d");
@@ -2912,6 +3431,7 @@
                 <strong style="color: var(--gold-bright);">Reciprocal Counterpart (${esc(reciprocalKey)}):</strong> ${esc(bosObj.cells[reciprocalKey] || "")}
               </p>
             `;
+            inspector.scrollIntoView({ behavior: "smooth", block: "nearest" });
           });
         });
       }
@@ -3112,10 +3632,12 @@
         });
 
         // Matrix filters
+        document.getElementById("matrixViewMode").addEventListener("change", renderMatrixView);
         document.getElementById("matrixSearchInput").addEventListener("input", renderMatrixView);
         document.getElementById("matrixFilterBos").addEventListener("change", renderMatrixView);
         document.getElementById("matrixHighlightD").addEventListener("change", renderMatrixView);
         document.getElementById("btnResetMatrixFilters").addEventListener("click", () => {
+          document.getElementById("matrixViewMode").value = "both";
           document.getElementById("matrixSearchInput").value = "";
           document.getElementById("matrixFilterBos").value = "ALL";
           document.getElementById("matrixHighlightD").value = "NONE";
