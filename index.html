@@ -1,0 +1,3214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Joint Special Operations Objective-Driven Operation Designer &amp; Architecture Console</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS — OBSIDIAN-BLACK, MILITARY OLIVE & METALLIC GOLD
+       ========================================================================= */
+    :root {
+      --bg-obsidian: #0b0d0c;
+      --bg-surface: #121513;
+      --bg-elevated: #181c19;
+      --bg-input: #0e110f;
+      --bg-hover: #1e241f;
+      --bg-row-alt: #141815;
+
+      --olive-dark: #232b1e;
+      --olive-mid: #2e3827;
+      --olive-bright: #5d7250;
+      --olive-tint: rgba(46, 56, 39, 0.42);
+
+      --gold-primary: #d4af37;
+      --gold-bright: #e4c55b;
+      --gold-dim: #9e8123;
+      --gold-tint: rgba(212, 175, 55, 0.14);
+
+      --text-primary: #f2f0e9;
+      --text-secondary: #c0beb4;
+      --text-muted: #82857b;
+
+      --border-subtle: #252b23;
+      --border-strong: #394433;
+      --border-gold: #8a7122;
+
+      --danger: #b84a4a;
+      --danger-tint: rgba(184, 74, 74, 0.16);
+
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================================
+       2. HEADER & NAVIGATION
+       ========================================================================= */
+    .app-header {
+      background: linear-gradient(180deg, #161a17 0%, #0e110f 100%);
+      border-bottom: 1px solid var(--border-gold);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .heraldry-badge {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-gold);
+      padding: 4px;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--gold-primary);
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.85);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9);
+    }
+
+    .header-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-bar {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 12px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-hover);
+    }
+
+    .tab-btn.active {
+      color: var(--gold-bright);
+      border-bottom-color: var(--gold-primary);
+      background-color: var(--bg-elevated);
+    }
+
+    .tab-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      background-color: var(--olive-dark);
+      color: var(--gold-bright);
+      border: 1px solid var(--border-gold);
+    }
+
+    /* =========================================================================
+       3. WORKSPACE LAYOUT & CARDS
+       ========================================================================= */
+    .workspace {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 20px 24px 52px 24px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .doctrine-banner {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--gold-primary);
+      padding: 11px 15px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .doctrine-banner strong {
+      color: var(--gold-bright);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-right: 6px;
+    }
+
+    .synth-layout {
+      display: grid;
+      grid-template-columns: minmax(380px, 500px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .synth-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 18px;
+    }
+
+    .card + .card {
+      margin-top: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold-bright);
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.85);
+    }
+
+    .card-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       4. INPUT CONTROLS, SLIDERS & BUTTONS
+       ========================================================================= */
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .field-hint {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .row-flex {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--gold-primary);
+    }
+
+    textarea {
+      min-height: 62px;
+      resize: vertical;
+    }
+
+    .btn {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--bg-hover);
+      border-color: var(--olive-bright);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #d4af37 0%, #c5a028 100%);
+      border-color: var(--gold-bright);
+      color: #0b0d0c;
+      font-weight: 700;
+    }
+
+    .btn-gold:hover {
+      background: linear-gradient(180deg, #e4c55b 0%, #d4af37 100%);
+      border-color: #f3da82;
+    }
+
+    .btn-olive {
+      background-color: var(--olive-dark);
+      border-color: var(--olive-bright);
+      color: var(--text-primary);
+    }
+
+    .btn-olive:hover {
+      background-color: var(--olive-mid);
+    }
+
+    .btn-danger {
+      background-color: var(--danger-tint);
+      border-color: var(--danger);
+      color: #f3b4b4;
+    }
+
+    .btn-danger:hover {
+      background-color: rgba(184, 74, 74, 0.28);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 11.5px;
+    }
+
+    .obj-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .obj-check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 10px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .obj-check-item:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .obj-check-item.checked {
+      border-color: var(--olive-bright);
+      background-color: var(--olive-tint);
+      color: var(--text-primary);
+    }
+
+    .obj-check-item input[type="checkbox"] {
+      margin-top: 2px;
+      accent-color: var(--gold-primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .d-sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .d-sliders-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .d-slider-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      padding: 8px 10px;
+    }
+
+    .d-slider-box.active-5d {
+      border-color: var(--olive-bright);
+      background-color: var(--olive-tint);
+    }
+
+    .d-slider-box.active-rev {
+      border-color: var(--border-gold);
+      background-color: var(--gold-tint);
+    }
+
+    .d-slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .d-slider-val {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--gold-bright);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold-primary);
+      cursor: pointer;
+      height: 4px;
+      margin: 0;
+    }
+
+    .bos-priority-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .bos-priority-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 128px;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 10px;
+    }
+
+    .bos-priority-row.tier-primary {
+      border-color: var(--border-gold);
+      background-color: var(--gold-tint);
+    }
+
+    .bos-priority-row.tier-secondary {
+      border-color: var(--olive-bright);
+      background-color: var(--olive-tint);
+    }
+
+    .bos-priority-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .bos-priority-select {
+      padding: 4px 7px;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+    }
+
+    /* =========================================================================
+       5. SYNTHESIZED OPERATION BRIEF OUTPUT
+       ========================================================================= */
+    .brief-hero {
+      background: linear-gradient(135deg, #171d18 0%, #101411 100%);
+      border: 1px solid var(--border-gold);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .brief-hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .brief-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-primary);
+      margin-bottom: 4px;
+    }
+
+    .brief-codename {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--text-primary);
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9);
+    }
+
+    .env-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      background-color: var(--olive-dark);
+      border: 1px solid var(--olive-bright);
+      color: var(--text-primary);
+    }
+
+    .brief-summary {
+      margin: 0 0 12px 0;
+      font-size: 13.5px;
+      line-height: 1.58;
+      color: var(--text-primary);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .chip-gold {
+      border-color: var(--border-gold);
+      background-color: var(--gold-tint);
+      color: var(--gold-bright);
+    }
+
+    .chip-olive {
+      border-color: var(--olive-bright);
+      background-color: var(--olive-tint);
+      color: #dce6d6;
+    }
+
+    .brief-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .brief-meta-strip strong {
+      color: var(--gold-bright);
+    }
+
+    .brief-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brief-section {
+      margin-top: 18px;
+    }
+
+    .brief-section h3 {
+      margin: 0 0 10px 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--gold-bright);
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 5px;
+    }
+
+    .phases-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 760px) {
+      .phases-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .phase-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--olive-bright);
+      padding: 10px 12px;
+    }
+
+    .phase-box-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      margin-bottom: 4px;
+    }
+
+    .phase-box p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+    }
+
+    table.tactical-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      line-height: 1.42;
+    }
+
+    table.tactical-table th {
+      background-color: var(--bg-elevated);
+      color: var(--gold-bright);
+      font-weight: 700;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-gold);
+      border-right: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    table.tactical-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+
+    table.tactical-table td:last-child,
+    table.tactical-table th:last-child {
+      border-right: none;
+    }
+
+    table.tactical-table tr:nth-child(even) td {
+      background-color: var(--bg-row-alt);
+    }
+
+    table.tactical-table tr.row-primary td {
+      background-color: rgba(212, 175, 55, 0.08);
+      color: var(--text-primary);
+    }
+
+    .risk-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 760px) {
+      .risk-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .risk-card {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      padding: 10px 12px;
+    }
+
+    .risk-card h4 {
+      margin: 0 0 5px 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .risk-card p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================================================
+       6. SESSION LIBRARY & SIDE-BY-SIDE COMPARISON
+       ========================================================================= */
+    .library-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 1180px) {
+      .library-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .library-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .lib-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lib-card.selected-compare {
+      border-color: var(--gold-primary);
+      background-color: #161b17;
+    }
+
+    .lib-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .compare-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-gold);
+      padding: 16px;
+      margin-top: 20px;
+    }
+
+    /* =========================================================================
+       7. 12-OPERATION CATALOG & MATRIX EXPLORER
+       ========================================================================= */
+    .filter-strip {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .filter-col {
+      flex: 1 1 200px;
+    }
+
+    .catalog-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 1180px) {
+      .catalog-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .catalog-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cat-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    .cat-card:hover {
+      border-color: var(--border-gold);
+    }
+
+    .cat-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--gold-primary);
+      margin-bottom: 2px;
+    }
+
+    .cat-title {
+      margin: 0 0 4px 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .cat-env {
+      font-size: 12px;
+      font-weight: 600;
+      color: #a4b897;
+      margin-bottom: 8px;
+    }
+
+    .cat-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.46;
+    }
+
+    .matrix-cell-btn {
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    .matrix-cell-btn:hover {
+      background-color: rgba(212, 175, 55, 0.12) !important;
+      color: var(--text-primary) !important;
+    }
+
+    .matrix-highlight-cell {
+      background-color: rgba(212, 175, 55, 0.18) !important;
+      color: var(--text-primary) !important;
+      outline: 1px solid var(--gold-primary);
+    }
+
+    .cell-inspector {
+      margin-top: 14px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-gold);
+      padding: 14px 16px;
+    }
+
+    /* =========================================================================
+       8. MODAL & TOAST
+       ========================================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(4, 6, 5, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 880px;
+      max-height: 88vh;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-gold);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: var(--bg-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1 1 auto;
+    }
+
+    .modal-code {
+      width: 100%;
+      min-height: 340px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.45;
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 12px;
+    }
+
+    .modal-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border-subtle);
+      background-color: var(--bg-elevated);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--gold-primary);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 10px 14px;
+      z-index: 1200;
+      display: none;
+    }
+
+    .toast-banner.show {
+      display: block;
+    }
+
+    /* =========================================================================
+       9. PRINT STYLESHEET
+       ========================================================================= */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-size: 10.5pt;
+      }
+      .app-header,
+      .tab-bar,
+      .header-tools,
+      .synth-left,
+      .brief-action-bar,
+      .filter-strip,
+      .library-toolbar,
+      .toast-banner,
+      .modal-overlay,
+      .no-print {
+        display: none !important;
+      }
+      .workspace {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .synth-layout {
+        grid-template-columns: 1fr !important;
+      }
+      .card,
+      .brief-hero,
+      .phase-box,
+      .risk-card,
+      .table-scroll,
+      .doctrine-banner {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border-color: #cbd5e1 !important;
+        break-inside: avoid;
+      }
+      .brief-codename,
+      .brief-section h3,
+      .phase-box-title,
+      .risk-card h4,
+      table.tactical-table th,
+      table.tactical-table td {
+        color: #111827 !important;
+        text-shadow: none !important;
+      }
+      table.tactical-table th {
+        background: #e2e8f0 !important;
+      }
+      .chip,
+      .env-pill {
+        background: #f1f5f9 !important;
+        color: #111827 !important;
+        border-color: #94a3b8 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- =======================================================================
+       HEADER WITH GENERIC TACTICAL HERALDRY (SHIELD, CROSSED SWORDS, COMPASS & OLIVE)
+       ======================================================================= -->
+  <header class="app-header">
+    <div class="brand-wrap">
+      <div class="heraldry-badge" aria-hidden="true">
+        <svg width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Crossed Swords Behind Shield -->
+          <path d="M13 13L51 51M51 13L13 51" stroke="#c5a028" stroke-width="2.2" stroke-linecap="square"/>
+          <path d="M10 17L17 10M47 10L54 17" stroke="#d4af37" stroke-width="2"/>
+          <!-- Olive Wreath Left -->
+          <path d="M15 51C9 44 7 32 10 20" stroke="#5d7250" stroke-width="2.2" stroke-linecap="round"/>
+          <ellipse cx="10" cy="40" rx="3.8" ry="2" transform="rotate(-35 10 40)" fill="#5d7250"/>
+          <ellipse cx="9" cy="31" rx="3.8" ry="2" transform="rotate(-20 9 31)" fill="#5d7250"/>
+          <ellipse cx="11" cy="22" rx="3.8" ry="2" transform="rotate(-5 11 22)" fill="#5d7250"/>
+          <!-- Olive Wreath Right -->
+          <path d="M49 51C55 44 57 32 54 20" stroke="#5d7250" stroke-width="2.2" stroke-linecap="round"/>
+          <ellipse cx="54" cy="40" rx="3.8" ry="2" transform="rotate(35 54 40)" fill="#5d7250"/>
+          <ellipse cx="55" cy="31" rx="3.8" ry="2" transform="rotate(20 55 31)" fill="#5d7250"/>
+          <ellipse cx="53" cy="22" rx="3.8" ry="2" transform="rotate(5 53 22)" fill="#5d7250"/>
+          <!-- Central Geometric Tactical Shield -->
+          <path d="M32 11L46 16V31C46 41.2 39.8 49 32 53.5C24.2 49 18 41.2 18 31V16L32 11Z" fill="#121513" stroke="#d4af37" stroke-width="2.2"/>
+          <path d="M32 15.5L41.8 19V30.5C41.8 38.2 37.3 44.2 32 47.8C26.7 44.2 22.2 38.2 22.2 30.5V19L32 15.5Z" stroke="#5d7250" stroke-width="1.3"/>
+          <!-- Four-Point Compass Star -->
+          <polygon points="32,20 34.4,28.6 43,31 34.4,33.4 32,42 29.6,33.4 21,31 29.6,28.6" fill="#d4af37"/>
+          <circle cx="32" cy="31" r="2.2" fill="#0b0d0c"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-kicker">Objective-Only Architecture Engine · 5D · Reverse 5D · 10 BOS</span>
+        <h1 class="brand-title">Joint Special Operations Objective-Driven Operation Designer &amp; Architecture Console</h1>
+      </div>
+    </div>
+
+    <div class="header-tools no-print">
+      <button type="button" class="btn btn-sm" id="btnHeaderImportJson">Import JSON</button>
+      <button type="button" class="btn btn-sm" id="btnHeaderPrint">Print / Save PDF</button>
+      <button type="button" class="btn btn-sm" id="btnHeaderReset">Reset Console</button>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       FOUR MAIN NAVIGATION TABS
+       ======================================================================= -->
+  <nav class="tab-bar no-print" aria-label="Console Sections">
+    <button type="button" class="tab-btn active" data-tab="synthesizer">
+      1. Operation Synthesizer
+    </button>
+    <button type="button" class="tab-btn" data-tab="library">
+      2. Saved Session Library <span class="tab-pill" id="libraryCountPill">0</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="catalog">
+      3. Twelve Objective-Derived Catalog <span class="tab-pill">12</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="matrix">
+      4. 10&times;10 5D &amp; Reverse 5D vs. BOS Matrix Explorer
+    </button>
+  </nav>
+
+  <!-- =======================================================================
+       MAIN WORKSPACE
+       ======================================================================= -->
+  <main class="workspace">
+    <div class="doctrine-banner">
+      <div>
+        <strong>Objective-Only Derivation Principle:</strong>
+        Applying 5D, Reverse 5D, and the ten Battle Operating Systems strictly to mission objectives and goals—independent of pre-existing infrastructure, legacy operations, or specific standing formations—to synthesize joint special operations concepts.
+      </div>
+      <span style="font-family: var(--font-mono); font-size: 11px; color: var(--gold-primary);">STANDALONE OFFLINE ENGINE</span>
+    </div>
+
+    <!-- =====================================================================
+         TAB 1: OPERATION SYNTHESIZER
+         ===================================================================== -->
+    <section id="panel-synthesizer" class="tab-panel active">
+      <div class="synth-layout">
+        <!-- LEFT COLUMN: CONFIGURABLE INPUTS -->
+        <div class="synth-left">
+          <!-- CARD A: MISSION OBJECTIVES & OPERATING CONTEXT -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">A. Mission Objectives &amp; Operating Context</h2>
+              <span class="card-kicker">OBJECTIVE SEED</span>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="inputCodename">
+                <span>Operation Codename</span>
+                <span class="field-hint">Custom or Random</span>
+              </label>
+              <div class="row-flex">
+                <input type="text" id="inputCodename" placeholder="Enter operation codename..." />
+                <button type="button" class="btn btn-olive" id="btnAutoCodename">Random Codename</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">
+                <span>Core Joint Special Operations Objectives</span>
+                <span class="field-hint">Select 1 or More</span>
+              </span>
+              <div class="obj-checklist" id="coreObjectivesList"></div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="inputCustomObjective">
+                <span>Custom Mission Objective Statement</span>
+                <span class="field-hint">Strategic / Operational Goal</span>
+              </label>
+              <textarea id="inputCustomObjective" placeholder="Enter custom mission objective or operational end-state..."></textarea>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="selectEnvironment">
+                <span>Operating Environment</span>
+                <span class="field-hint">Domain / Terrain</span>
+              </label>
+              <select id="selectEnvironment"></select>
+            </div>
+
+            <div class="field-group" id="customEnvNameWrap" style="display: none;">
+              <label class="field-label" for="inputCustomEnvName">
+                <span>Custom Environment Override Title</span>
+              </label>
+              <input type="text" id="inputCustomEnvName" placeholder="e.g., Riverine Delta / Sub-Arctic Archipelago" />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="inputTerrainConstraints">
+                <span>Terrain Conditions &amp; Environmental Friction</span>
+                <span class="field-hint">Weather, Access, Chokepoints</span>
+              </label>
+              <textarea id="inputTerrainConstraints" placeholder="e.g., Low-visibility monsoon window, narrow coastal approach, high-elevation defile..."></textarea>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="inputAdversaryProfile">
+                <span>Threat &amp; Friction Profile</span>
+                <span class="field-hint">Adversary Capabilities</span>
+              </label>
+              <textarea id="inputAdversaryProfile" placeholder="e.g., Forward observer pickets, persistent overhead sensors, mobile reaction elements..."></textarea>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="inputForceFootprint">
+                <span>Force Footprint &amp; Operational Constraints</span>
+                <span class="field-hint">Joint Task Composition &amp; ROE</span>
+              </label>
+              <textarea id="inputForceFootprint" placeholder="e.g., Lean multi-domain Special Warfare Element, 72-hour self-contained sustainment, strict emission control..."></textarea>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="inputPlannerNotes">
+                <span>Planner Notes &amp; Commander Guidance</span>
+                <span class="field-hint">Joint Force Commander Intent</span>
+              </label>
+              <textarea id="inputPlannerNotes" placeholder="Enter additional Joint Force Commander guidance, synchronization windows, or planning assumptions..."></textarea>
+            </div>
+          </div>
+
+          <!-- CARD B: INTERACTIVE 5D & REVERSE 5D WEIGHTING CONTROLS -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">B. 5D &amp; Reverse 5D Weighting Controls</h2>
+              <span class="card-kicker">0–100% WEIGHTING</span>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">
+                <span>Forward 5D Pillars</span>
+                <span class="field-hint">Detect · Deter · Deny · Deliver · Destroy</span>
+              </span>
+              <div class="d-sliders-grid" id="forward5dSliders"></div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">
+                <span>Reverse 5D Pillars (Adversarial Action Prevented)</span>
+                <span class="field-hint">Force &amp; Mission Protection</span>
+              </span>
+              <div class="d-sliders-grid" id="reverse5dSliders"></div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="inputCustomTargetAction">
+                <span>Custom Target of Action / Adversarial Action Prevented</span>
+                <span class="field-hint">Specific Focus Override</span>
+              </label>
+              <textarea id="inputCustomTargetAction" placeholder="Specify target node to detect/deny/destroy or hostile action to prevent..."></textarea>
+            </div>
+          </div>
+
+          <!-- CARD C: INTERACTIVE 10 BOS SELECTOR & PRIORITY RANKER -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">C. 10 Battle Operating Systems (BOS) Priority Ranker</h2>
+              <span class="card-kicker">RANK &amp; TIER</span>
+            </div>
+
+            <div class="field-group">
+              <div class="bos-priority-list" id="bosPriorityList"></div>
+            </div>
+
+            <div class="row-flex" style="margin-top: 14px;">
+              <button type="button" class="btn btn-gold" id="btnSynthesizeConcept" style="flex: 1;">
+                Synthesize Operation Concept Brief
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: STRUCTURED OPERATION CONCEPT BRIEF -->
+        <div class="synth-right">
+          <div class="card" id="briefContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 2: SAVED SESSION LIBRARY & SIDE-BY-SIDE COMPARISON
+         ===================================================================== -->
+    <section id="panel-library" class="tab-panel">
+      <div class="library-toolbar">
+        <div>
+          <strong style="color: var(--gold-bright);">Saved Session Library</strong>
+          <span style="color: var(--text-secondary); font-size: 12.5px; margin-left: 8px;">
+            Reload saved operations into the synthesizer, export JSON backups, or select any two entries for side-by-side comparison.
+          </span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button type="button" class="btn btn-sm btn-olive" id="btnExportLibraryJson">Export Library Backup (JSON)</button>
+          <button type="button" class="btn btn-sm" id="btnClearCompare">Clear Comparison</button>
+        </div>
+      </div>
+
+      <div class="library-grid" id="libraryGrid"></div>
+
+      <div class="compare-panel" id="comparePanel" style="display: none;">
+        <div class="card-header">
+          <h2 class="card-title">Side-by-Side Operation Comparison Table</h2>
+          <span class="card-kicker" id="compareStatusLabel">2 OPERATIONS SELECTED</span>
+        </div>
+        <div class="table-scroll" id="compareTableContainer"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 3: TWELVE OBJECTIVE-DERIVED OPERATION CATALOG
+         ===================================================================== -->
+    <section id="panel-catalog" class="tab-panel">
+      <div class="filter-strip">
+        <div class="filter-col">
+          <label class="field-label" for="filterCatalogQuery">Search Catalog</label>
+          <input type="text" id="filterCatalogQuery" placeholder="Search codename, environment, 5D, or BOS..." />
+        </div>
+        <div class="filter-col">
+          <label class="field-label" for="filterCatalogEnv">Filter by Environment</label>
+          <select id="filterCatalogEnv">
+            <option value="ALL">All Environments (12)</option>
+          </select>
+        </div>
+        <div class="filter-col">
+          <label class="field-label" for="filterCatalogBos">Filter by Primary BOS</label>
+          <select id="filterCatalogBos">
+            <option value="ALL">All 10 Battle Operating Systems</option>
+          </select>
+        </div>
+        <div>
+          <button type="button" class="btn" id="btnResetCatalogFilters">Reset Filters</button>
+        </div>
+      </div>
+
+      <div class="catalog-cards" id="catalogGrid"></div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 4: 10x10 5D & REVERSE 5D vs. BOS MATRIX EXPLORER
+         ===================================================================== -->
+    <section id="panel-matrix" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">10&times;10 5D &amp; Reverse 5D vs. Battle Operating Systems Matrix Explorer</h2>
+          <span class="card-kicker">CLICK ANY CELL TO INSPECT</span>
+        </div>
+
+        <div class="filter-strip" style="margin-bottom: 14px;">
+          <div class="filter-col">
+            <label class="field-label" for="matrixSearchInput">Keyword Filter</label>
+            <input type="text" id="matrixSearchInput" placeholder="Highlight cells matching keyword..." />
+          </div>
+          <div class="filter-col">
+            <label class="field-label" for="matrixFilterBos">Filter Row by BOS</label>
+            <select id="matrixFilterBos">
+              <option value="ALL">All 10 Battle Operating Systems</option>
+            </select>
+          </div>
+          <div class="filter-col">
+            <label class="field-label" for="matrixHighlightD">Highlight Column by D-Pillar</label>
+            <select id="matrixHighlightD">
+              <option value="NONE">No Column Highlight</option>
+            </select>
+          </div>
+          <div>
+            <button type="button" class="btn" id="btnResetMatrixFilters">Reset Matrix</button>
+          </div>
+        </div>
+
+        <div class="table-scroll" id="matrixTableContainer"></div>
+
+        <div class="cell-inspector" id="matrixCellInspector">
+          <div class="cat-num">INTERSECTION INSPECTOR</div>
+          <p style="margin: 4px 0 0 0; font-size: 12.5px; color: var(--text-secondary);">
+            Click any cell in the 10&times;10 matrix above to inspect its full operational directive, objective alignment, and reciprocal 5D/Reverse 5D linkage.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =======================================================================
+       EXPORT / IMPORT MODAL
+       ======================================================================= -->
+  <div class="modal-overlay" id="ioModal" role="dialog" aria-modal="true" aria-labelledby="ioModalHeading">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="ioModalHeading">Export / Import Data</h2>
+        <button type="button" class="btn btn-sm" id="btnModalCloseTop">Close</button>
+      </div>
+      <div class="modal-body">
+        <div id="importPasteWrap" style="display: none; margin-bottom: 12px;">
+          <label class="field-label" for="importJsonTextarea">Paste Exported JSON Backup (Single Operation or Full Session Library)</label>
+          <textarea id="importJsonTextarea" placeholder='{"type":"JSOF_SESSION_EXPORT", ...}'></textarea>
+          <div style="margin-top: 8px;">
+            <button type="button" class="btn btn-sm btn-gold" id="btnConfirmImportJson">Load Imported JSON</button>
+          </div>
+        </div>
+        <textarea class="modal-code" id="ioOutputTextarea" readonly></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-gold" id="btnModalCopy">Copy to Clipboard</button>
+        <button type="button" class="btn btn-sm btn-olive" id="btnModalDownload">Download File</button>
+        <button type="button" class="btn btn-sm" id="btnModalCloseBottom">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. UNIVERSAL JOINT SPECIAL OPERATIONS DATA DEFINITIONS
+         ===================================================================== */
+      const CORE_OBJECTIVES = [
+        {
+          id: "obj_synergy",
+          title: "Tri-Service Special Operations Synergy",
+          detail: "Integrating Land, Maritime, and Air Special Operations Components under unified command to project agile joint special warfare capability."
+        },
+        {
+          id: "obj_behind_lines",
+          title: "Deep-Access & High-Risk Special Missions",
+          detail: "Conducting specialized operations in austere, remote, or contested sectors where conventional formations face visibility or terrain friction."
+        },
+        {
+          id: "obj_contingency",
+          title: "Irregular Threat Interdiction & Rapid Contingency Response",
+          detail: "Deploying lean, high-readiness Special Warfare Elements on short notice to neutralize asymmetric threats and resolve sudden crises."
+        },
+        {
+          id: "obj_asset_protection",
+          title: "Protection of Critical Assets & Multi-Domain Approaches",
+          detail: "Safeguarding vital installations, littoral/island corridors, and sensitive frontiers through proactive presence and rapid interdiction."
+        },
+        {
+          id: "obj_interoperability",
+          title: "Joint Interoperability & Lean Sustainment Efficiency",
+          detail: "Harmonizing cross-component procedures, shared logistics, and minimal operational footprints to maximize strategic reach."
+        }
+      ];
+
+      const ENVIRONMENTS = [
+        "Littoral and Island Contingency",
+        "High-Altitude / Rugged Border",
+        "Dense Jungle / Thick Forest",
+        "Arid / Desert Environment",
+        "Dense Urban / Built-Up Environment",
+        "Multi-Island / Littoral Chain",
+        "Critical Base / High-Value Asset",
+        "Custom Operating Environment"
+      ];
+
+      const FORWARD_5D = [
+        {
+          key: "Detect",
+          target: "Covert threat networks, infiltrators, staging areas, and emerging vulnerabilities across land, maritime, and air-linked approaches.",
+          meaning: "Provides early warning and situational clarity before threats mature or operational surprise occurs."
+        },
+        {
+          key: "Deter",
+          target: "Hostile probes, asymmetric escalations, and threats to critical assets or sensitive sectors through credible, rapid joint reach.",
+          meaning: "Projects decisive capability and readiness to induce restraint and prevent escalation."
+        },
+        {
+          key: "Deny",
+          target: "Adversaries safe haven, freedom of maneuver, surprise, and access to critical infrastructure or contested zones.",
+          meaning: "Disrupts adversary plans and freedom of action early without requiring full conventional mobilization."
+        },
+        {
+          key: "Deliver",
+          target: "Specialized Joint Special Operations Forces, targeted effects, and rapid contingency responses into austere or time-sensitive locations.",
+          meaning: "Translates multi-component readiness and specialized skills into decisive action on the objective."
+        },
+        {
+          key: "Destroy",
+          target: "High-value threats, hostile cells, or critical adversary capabilities when direct neutralization is necessary to achieve the mission.",
+          meaning: "Applies surgical, discriminate force against threats endangering security or vital assets."
+        }
+      ];
+
+      const REVERSE_5D = [
+        {
+          key: "Reverse Detect",
+          prevented: "Adversaries detecting joint insertion, movement, staging, or mission intent prior to execution.",
+          meaning: "Preserves stealth, security, and operational surprise for small Special Warfare Elements."
+        },
+        {
+          key: "Reverse Deter",
+          prevented: "Adversaries deterring timely joint deployment or decisive Joint Force Commander action during a developing crisis.",
+          meaning: "Preserves strategic and operational initiative under high pressure."
+        },
+        {
+          key: "Reverse Deny",
+          prevented: "Adversaries denying Joint Special Operations Forces access to operating areas, coastlines/islands, airspace links, or contingency zones.",
+          meaning: "Keeps multi-domain entry, maneuver, and extraction paths open across difficult geographies."
+        },
+        {
+          key: "Reverse Deliver",
+          prevented: "Adversaries delivering irregular strikes, sabotage, or destabilizing shocks against key bases and sectors.",
+          meaning: "Protects high-value infrastructure, frontier/island regions, and operational stability."
+        },
+        {
+          key: "Reverse Destroy",
+          prevented: "Adversaries destroying deployed Special Warfare Elements, vital installations, or joint operational momentum.",
+          meaning: "Safeguards personnel, critical assets, and sustained mission capability during high-risk tasks."
+        }
+      ];
+
+      const ALL_D_PILLARS = [
+        "Detect", "Deter", "Deny", "Deliver", "Destroy",
+        "Reverse Detect", "Reverse Deter", "Reverse Deny", "Reverse Deliver", "Reverse Destroy"
+      ];
+
+      const BOS_CATALOG = [
+        {
+          id: "c2_one_control",
+          name: 'Command & Control ("One Control")',
+          shortName: "One Control",
+          definition: "Unified joint command linking Land, Maritime, and Air Special Operations Components into a single responsive operational chain.",
+          cells: {
+            Detect: "Spot command-link gaps and crisis triggers early",
+            Deter: "Project unified joint intent to deter escalation",
+            Deny: "Deny adversary command coordination across domains",
+            Deliver: "Deliver clear, synchronized directives to lean teams",
+            Destroy: "Enable decisive strike authority against threat nodes",
+            "Reverse Detect": "Shield command links and intent from discovery",
+            "Reverse Deter": "Prevent external pressure from paralyzing command",
+            "Reverse Deny": "Prevent disruption of unified joint command",
+            "Reverse Deliver": "Block hostile interference in joint execution",
+            "Reverse Destroy": "Protect command nodes from neutralization"
+          }
+        },
+        {
+          id: "isr",
+          name: "ISR",
+          shortName: "ISR",
+          definition: "Focused intelligence, surveillance, and reconnaissance across rugged, littoral, or contested environments to guide precise small-team action.",
+          cells: {
+            Detect: "Detect covert actors, staging, and anomalies",
+            Deter: "Expose adversary activity to deter covert probes",
+            Deny: "Deny adversaries operational secrecy or surprise",
+            Deliver: "Deliver verified situational meaning to teams",
+            Destroy: "Pinpoint high-value targets for surgical action",
+            "Reverse Detect": "Conceal collection footprints and timing",
+            "Reverse Deter": "Prevent intimidation from halting collection",
+            "Reverse Deny": "Prevent blinding or denial of sensor/scout access",
+            "Reverse Deliver": "Stop hostile deception feeds from entering picture",
+            "Reverse Destroy": "Protect collection assets from counter-action"
+          }
+        },
+        {
+          id: "mobility",
+          name: "Mobility",
+          shortName: "Mobility",
+          definition: "Rapid, adaptable movement—insertion, exfiltration, and repositioning across land, maritime/littoral, and air-linked avenues.",
+          cells: {
+            Detect: "Detect passable routes, windows, and entry seams",
+            Deter: "Signal rapid multi-domain reach to deter probes",
+            Deny: "Deny adversaries uncontested movement corridors",
+            Deliver: "Deliver teams, specialists, and supplies to objective",
+            Destroy: "Enable rapid approach to close with targets",
+            "Reverse Detect": "Mask insertion, transit, and exfiltration tracks",
+            "Reverse Deter": "Prevent threats from blocking rapid deployment",
+            "Reverse Deny": "Keep entry, egress, and maneuver paths open",
+            "Reverse Deliver": "Prevent hostile interdiction of movement flows",
+            "Reverse Destroy": "Protect moving elements from ambush or strike"
+          }
+        },
+        {
+          id: "counter_mobility",
+          name: "Counter-Mobility",
+          shortName: "Counter-Mobility",
+          definition: "Constraining or channeling adversary movement, reinforcement, or escape routes in rugged or sensitive terrain.",
+          cells: {
+            Detect: "Identify natural and artificial choke points",
+            Deter: "Deter adversary reinforcement via terrain friction",
+            Deny: "Deny adversary maneuver, escape, or buildup routes",
+            Deliver: "Deliver barrier/channeling effects at key junctures",
+            Destroy: "Trap or isolate threat elements for neutralization",
+            "Reverse Detect": "Hide obstacle placement and route-denial prep",
+            "Reverse Deter": "Prevent fear of terrain friction from halting action",
+            "Reverse Deny": "Prevent adversaries from sealing friendly routes",
+            "Reverse Deliver": "Stop hostile forces from channeling friendly teams",
+            "Reverse Destroy": "Protect friendly positions from being boxed in"
+          }
+        },
+        {
+          id: "firepower",
+          name: "Firepower",
+          shortName: "Firepower",
+          definition: "Precise, discriminate engagement tailored to small-footprint special operations and high-value targets.",
+          cells: {
+            Detect: "Identify threat signatures and high-payoff nodes",
+            Deter: "Deter hostile action through credible precision force",
+            Deny: "Deny adversaries safe sanctuary or standoff freedom",
+            Deliver: "Deliver precise, discriminate engagement effects",
+            Destroy: "Neutralize critical threats and hostile capabilities",
+            "Reverse Detect": "Keep firing positions and signatures concealed",
+            "Reverse Deter": "Prevent escalation risks from blocking response",
+            "Reverse Deny": "Prevent suppression from silencing needed fires",
+            "Reverse Deliver": "Stop collateral or stray effects from harming mission",
+            "Reverse Destroy": "Protect teams and assets from hostile fire"
+          }
+        },
+        {
+          id: "counter_intelligence",
+          name: "Counter-Intelligence",
+          shortName: "Counter-Intelligence",
+          definition: "Protecting mission plans, team identities, and operational information from adversary collection, leaks, or deception.",
+          cells: {
+            Detect: "Detect espionage, leaks, and hostile probing",
+            Deter: "Deter collection and subversion through security posture",
+            Deny: "Deny adversaries visibility into plans and networks",
+            Deliver: "Deliver vetted, secure operational information",
+            Destroy: "Neutralize active compromise or espionage threats",
+            "Reverse Detect": "Prevent adversary discovery of sources and plans",
+            "Reverse Deter": "Prevent paranoia or leaks from stalling action",
+            "Reverse Deny": "Stop adversaries from locking out secure channels",
+            "Reverse Deliver": "Block hostile disinformation or compromise",
+            "Reverse Destroy": "Protect personnel identities and networks from harm"
+          }
+        },
+        {
+          id: "logistics",
+          name: "Logistics",
+          shortName: "Logistics",
+          definition: "Agile, low-footprint sustainment and shared cross-component support keeping lean teams mission-ready in austere conditions.",
+          cells: {
+            Detect: "Detect supply bottlenecks and sustainment risks",
+            Deter: "Signal endurance and readiness to deter pressure",
+            Deny: "Deny adversaries sustained logistics advantage",
+            Deliver: "Deliver tailored, low-footprint sustainment forward",
+            Destroy: "Strike critical adversary supply or support nodes",
+            "Reverse Detect": "Conceal resupply timing, caches, and footprints",
+            "Reverse Deter": "Prevent supply constraints from deterring action",
+            "Reverse Deny": "Keep sustainment lines open in austere zones",
+            "Reverse Deliver": "Prevent disruption of critical mission supplies",
+            "Reverse Destroy": "Protect depots, caches, and lift from destruction"
+          }
+        },
+        {
+          id: "tactics_maneuver",
+          name: "Tactics & Maneuver",
+          shortName: "Tactics & Maneuver",
+          definition: "Flexible small-unit and joint multi-domain execution combining speed, stealth, and specialized expertise.",
+          cells: {
+            Detect: "Probe and uncover threat dispositions and gaps",
+            Deter: "Deter through agile, unpredictable small-team posture",
+            Deny: "Deny adversaries time, space, or initiative",
+            Deliver: "Deliver decisive small-unit or joint action on site",
+            Destroy: "Overwhelm and defeat prioritized threat elements",
+            "Reverse Detect": "Mask maneuver tempo, axes, and intent",
+            "Reverse Deter": "Prevent threat posture from deterring maneuver",
+            "Reverse Deny": "Prevent adversaries from pinning or fixing teams",
+            "Reverse Deliver": "Stop hostile counter-maneuver from reaching goal",
+            "Reverse Destroy": "Protect maneuvering elements from encirclement"
+          }
+        },
+        {
+          id: "counter_surveillance",
+          name: "Counter-Surveillance",
+          shortName: "Counter-Surveillance",
+          definition: "Minimizing visual, electronic, and behavioral signatures so teams are not tracked before or during operations.",
+          cells: {
+            Detect: "Detect hostile cameras, sensors, and observers",
+            Deter: "Deter tracking by making observation unreliable",
+            Deny: "Deny adversaries continuous visual/electronic tracking",
+            Deliver: "Deliver low-signature presence into sensitive areas",
+            Destroy: "Remove or neutralize persistent threat sensors",
+            "Reverse Detect": "Conceal visual, thermal, and electronic signatures",
+            "Reverse Deter": "Prevent fear of observation from freezing action",
+            "Reverse Deny": "Prevent adversaries from cutting off stealth paths",
+            "Reverse Deliver": "Block hostile observers from feeding target data",
+            "Reverse Destroy": "Protect covert teams from being spotted and hit"
+          }
+        },
+        {
+          id: "counter_reconnaissance",
+          name: "Counter-Reconnaissance",
+          shortName: "Counter-Reconnaissance",
+          definition: "Neutralizing, blinding, or deceiving adversary scouts, spotters, and early-warning pickets around target areas or key assets.",
+          cells: {
+            Detect: "Spot forward scouts, spotters, and pickets",
+            Deter: "Deter early reconnaissance and probing patrols",
+            Deny: "Deny adversaries eyes-on around key objectives",
+            Deliver: "Deliver counter-scout sweeps and deception",
+            Destroy: "Neutralize forward reconnaissance elements",
+            "Reverse Detect": "Hide counter-recon patrols and ambushes",
+            "Reverse Deter": "Prevent early-warning probes from deterring entry",
+            "Reverse Deny": "Prevent adversaries from blocking anti-scout sweeps",
+            "Reverse Deliver": "Stop hostile scouts from reporting mission details",
+            "Reverse Destroy": "Protect friendly teams from scout-directed fires"
+          }
+        }
+      ];
+
+      const TWELVE_CATALOG_OPS = [
+        {
+          num: 1,
+          codename: "Tidal Spear",
+          environment: "Littoral and Island Contingency",
+          objectiveIds: ["obj_synergy", "obj_contingency", "obj_asset_protection"],
+          weights5d: { Detect: 85, Deter: 40, Deny: 90, Deliver: 95, Destroy: 45 },
+          weightsRev5d: { "Reverse Detect": 95, "Reverse Deter": 40, "Reverse Deny": 70, "Reverse Deliver": 50, "Reverse Destroy": 55 },
+          bosTiers: {
+            c2_one_control: "Primary", isr: "Secondary", mobility: "Primary", counter_mobility: "Supporting",
+            firepower: "Supporting", counter_intelligence: "Secondary", logistics: "Supporting",
+            tactics_maneuver: "Primary", counter_surveillance: "Primary", counter_reconnaissance: "Secondary"
+          },
+          terrainNotes: "Tidal windows, coastal approaches, low-visibility surf zones.",
+          adversaryNotes: "Coastal observation posts and light patrol craft.",
+          forceFootprint: "Integrated Maritime and Land Special Warfare Elements with emission control.",
+          plannerNotes: "Synchronize insertion with tidal window and maintain acoustic/RF silence prior to beachhead.",
+          concept: "A coordinated joint insertion and interdiction concept timed to natural cover and low-visibility windows to secure or disrupt a coastal or island objective before an adversary can consolidate control."
+        },
+        {
+          num: 2,
+          codename: "Ridge Cordon",
+          environment: "High-Altitude / Rugged Border",
+          objectiveIds: ["obj_contingency", "obj_behind_lines"],
+          weights5d: { Detect: 90, Deter: 45, Deny: 95, Deliver: 60, Destroy: 85 },
+          weightsRev5d: { "Reverse Detect": 75, "Reverse Deter": 50, "Reverse Deny": 65, "Reverse Deliver": 90, "Reverse Destroy": 70 },
+          bosTiers: {
+            c2_one_control: "Secondary", isr: "Primary", mobility: "Secondary", counter_mobility: "Primary",
+            firepower: "Primary", counter_intelligence: "Supporting", logistics: "Secondary",
+            tactics_maneuver: "Secondary", counter_surveillance: "Supporting", counter_reconnaissance: "Primary"
+          },
+          terrainNotes: "Steep mountain passes, rarefied air, narrow ridgeline chokepoints.",
+          adversaryNotes: "Infiltrating cells using high-altitude trails and ridge lookouts.",
+          forceFootprint: "Acclimatized Land Special Operations Component teams with organic fires and sensors.",
+          plannerNotes: "Seal high-ground chokepoints before initiating interdiction fires.",
+          concept: "A small-team containment and interdiction concept exploiting terrain chokepoints (Counter-Mobility) and quiet forward observation (Counter-Reconnaissance) to isolate and neutralize threats in rugged ground."
+        },
+        {
+          num: 3,
+          codename: "Inner Shield",
+          environment: "Critical Base / High-Value Asset",
+          objectiveIds: ["obj_asset_protection", "obj_contingency"],
+          weights5d: { Detect: 95, Deter: 90, Deny: 75, Deliver: 55, Destroy: 50 },
+          weightsRev5d: { "Reverse Detect": 70, "Reverse Deter": 65, "Reverse Deny": 60, "Reverse Deliver": 85, "Reverse Destroy": 95 },
+          bosTiers: {
+            c2_one_control: "Primary", isr: "Secondary", mobility: "Supporting", counter_mobility: "Secondary",
+            firepower: "Supporting", counter_intelligence: "Primary", logistics: "Primary",
+            tactics_maneuver: "Supporting", counter_surveillance: "Secondary", counter_reconnaissance: "Primary"
+          },
+          terrainNotes: "Perimeter buffer zones, approach corridors, critical infrastructure nodes.",
+          adversaryNotes: "Covert reconnaissance spotters, standoff sabotage teams, and asymmetric probes.",
+          forceFootprint: "Joint perimeter reaction element linked to unified installation command.",
+          plannerNotes: "Continuous anti-spotter sweeps and layered perimeter reaction within compressed response windows.",
+          concept: "A rapid-reaction defense and perimeter-denial concept integrating early threat detection, anti-spotter sweeps (Counter-Reconnaissance), and unified command response to defeat covert or standoff threats."
+        },
+        {
+          num: 4,
+          codename: "Silent Wake",
+          environment: "Littoral and Island Contingency",
+          objectiveIds: ["obj_behind_lines", "obj_asset_protection"],
+          weights5d: { Detect: 90, Deter: 35, Deny: 85, Deliver: 65, Destroy: 40 },
+          weightsRev5d: { "Reverse Detect": 95, "Reverse Deter": 45, "Reverse Deny": 75, "Reverse Deliver": 55, "Reverse Destroy": 60 },
+          bosTiers: {
+            c2_one_control: "Secondary", isr: "Primary", mobility: "Primary", counter_mobility: "Supporting",
+            firepower: "Supporting", counter_intelligence: "Secondary", logistics: "Supporting",
+            tactics_maneuver: "Primary", counter_surveillance: "Primary", counter_reconnaissance: "Secondary"
+          },
+          terrainNotes: "Shallow coves, shipping lanes, nocturnal littoral waters.",
+          adversaryNotes: "Clandestine coastal transit craft and shoreline staging caches.",
+          forceFootprint: "Low-observable Maritime Special Operations Component detachment.",
+          plannerNotes: "Strict acoustic, thermal, and radar wake suppression across all transit legs.",
+          concept: "A low-signature maritime/littoral surveillance and interdiction concept focused on minimizing acoustic, visual, and electronic wake while monitoring or disrupting illicit coastal transit."
+        },
+        {
+          num: 5,
+          codename: "Swift Talon",
+          environment: "Critical Base / High-Value Asset",
+          objectiveIds: ["obj_contingency", "obj_synergy"],
+          weights5d: { Detect: 85, Deter: 50, Deny: 70, Deliver: 95, Destroy: 95 },
+          weightsRev5d: { "Reverse Detect": 80, "Reverse Deter": 90, "Reverse Deny": 75, "Reverse Deliver": 60, "Reverse Destroy": 75 },
+          bosTiers: {
+            c2_one_control: "Primary", isr: "Secondary", mobility: "Primary", counter_mobility: "Supporting",
+            firepower: "Primary", counter_intelligence: "Secondary", logistics: "Supporting",
+            tactics_maneuver: "Secondary", counter_surveillance: "Supporting", counter_reconnaissance: "Primary"
+          },
+          terrainNotes: "Compressed-timeline crisis objective with restricted approach lanes.",
+          adversaryNotes: "High-value threat node protected by outer early-warning pickets.",
+          forceFootprint: "Air-inserted assault element supported by joint ISR and precision fires.",
+          plannerNotes: "Blind forward pickets simultaneously with rapid assault entry.",
+          concept: "A compressed-timeline direct-action concept pairing rapid insertion, blinding of adversary lookouts (Counter-Reconnaissance), and precise neutralization of a time-sensitive threat node."
+        },
+        {
+          num: 6,
+          codename: "Ghost Veil",
+          environment: "High-Altitude / Rugged Border",
+          objectiveIds: ["obj_behind_lines", "obj_interoperability"],
+          weights5d: { Detect: 65, Deter: 30, Deny: 60, Deliver: 90, Destroy: 30 },
+          weightsRev5d: { "Reverse Detect": 95, "Reverse Deter": 55, "Reverse Deny": 90, "Reverse Deliver": 50, "Reverse Destroy": 75 },
+          bosTiers: {
+            c2_one_control: "Secondary", isr: "Secondary", mobility: "Primary", counter_mobility: "Off",
+            firepower: "Off", counter_intelligence: "Primary", logistics: "Primary",
+            tactics_maneuver: "Secondary", counter_surveillance: "Primary", counter_reconnaissance: "Secondary"
+          },
+          terrainNotes: "Contested or politically sensitive depth sector with dense sensor coverage.",
+          adversaryNotes: "Multi-layered surveillance grids and border monitoring patrols.",
+          forceFootprint: "Ultra-lean Special Warfare Element with self-contained 96-hour sustainment.",
+          plannerNotes: "Zero external resupply and strict signature discipline throughout infiltration.",
+          concept: "A stealth-centric access and movement concept emphasizing route discipline, low-footprint sustainment, and signature control to place specialized teams into contested or sensitive areas undetected."
+        },
+        {
+          num: 7,
+          codename: "Iron Chokepoint",
+          environment: "High-Altitude / Rugged Border",
+          objectiveIds: ["obj_asset_protection", "obj_behind_lines"],
+          weights5d: { Detect: 85, Deter: 65, Deny: 95, Deliver: 60, Destroy: 80 },
+          weightsRev5d: { "Reverse Detect": 75, "Reverse Deter": 60, "Reverse Deny": 90, "Reverse Deliver": 70, "Reverse Destroy": 70 },
+          bosTiers: {
+            c2_one_control: "Secondary", isr: "Primary", mobility: "Secondary", counter_mobility: "Primary",
+            firepower: "Primary", counter_intelligence: "Supporting", logistics: "Supporting",
+            tactics_maneuver: "Primary", counter_surveillance: "Supporting", counter_reconnaissance: "Secondary"
+          },
+          terrainNotes: "Defiles, river crossings, and single-lane mountain supply arteries.",
+          adversaryNotes: "Reinforcement columns and logistics convoys transiting narrow corridors.",
+          forceFootprint: "Joint interdiction element combining forward sensors and precision standoff fires.",
+          plannerNotes: "Obstruct corridor exit before engaging column head.",
+          concept: "A corridor-denial and interdiction concept combining targeted observation, terrain/route obstruction (Counter-Mobility), and focused engagement to halt or delay adversary movement through narrow avenues."
+        },
+        {
+          num: 8,
+          codename: "Unified Vanguard",
+          environment: "Multi-Island / Littoral Chain",
+          objectiveIds: ["obj_synergy", "obj_interoperability"],
+          weights5d: { Detect: 75, Deter: 90, Deny: 75, Deliver: 90, Destroy: 65 },
+          weightsRev5d: { "Reverse Detect": 70, "Reverse Deter": 80, "Reverse Deny": 75, "Reverse Deliver": 75, "Reverse Destroy": 90 },
+          bosTiers: {
+            c2_one_control: "Primary", isr: "Secondary", mobility: "Secondary", counter_mobility: "Supporting",
+            firepower: "Supporting", counter_intelligence: "Primary", logistics: "Primary",
+            tactics_maneuver: "Primary", counter_surveillance: "Supporting", counter_reconnaissance: "Supporting"
+          },
+          terrainNotes: "Multi-domain theater requiring synchronized land, maritime, and air-linked tempo.",
+          adversaryNotes: "Hybrid multi-domain probes exploiting inter-component seams.",
+          forceFootprint: "Combined Land, Maritime, and Air Special Operations Components under single task command.",
+          plannerNotes: "Single unified command net and shared cross-component sustainment pools.",
+          concept: "A synchronized multi-service operational concept aligning shared sustainment, unified command reporting, and complementary land, maritime, and air-linked actions under a single operational tempo."
+        },
+        {
+          num: 9,
+          codename: "Canopy Whisper",
+          environment: "Dense Jungle / Thick Forest",
+          objectiveIds: ["obj_behind_lines", "obj_contingency"],
+          weights5d: { Detect: 90, Deter: 35, Deny: 85, Deliver: 70, Destroy: 65 },
+          weightsRev5d: { "Reverse Detect": 95, "Reverse Deter": 45, "Reverse Deny": 70, "Reverse Deliver": 65, "Reverse Destroy": 75 },
+          bosTiers: {
+            c2_one_control: "Supporting", isr: "Secondary", mobility: "Secondary", counter_mobility: "Supporting",
+            firepower: "Supporting", counter_intelligence: "Secondary", logistics: "Primary",
+            tactics_maneuver: "Primary", counter_surveillance: "Primary", counter_reconnaissance: "Primary"
+          },
+          terrainNotes: "Triple-canopy jungle, < 30m line-of-sight, high humidity, foot-only trails.",
+          adversaryNotes: "Camouflaged jungle hideouts, trail booby-traps, and local trackers.",
+          forceFootprint: "Light foot-mobile Special Warfare Element with self-contained jungle sustainment.",
+          plannerNotes: "Strict noise/scent discipline and self-contained 96-hour sustainment packs.",
+          concept: "A close-quarters, low-visibility jungle patrol and interdiction concept relying on quiet trail discipline, short-range reconnaissance, and self-contained resupply under heavy canopy cover."
+        },
+        {
+          num: 10,
+          codename: "Dune Mirage",
+          environment: "Arid / Desert Environment",
+          objectiveIds: ["obj_behind_lines", "obj_asset_protection"],
+          weights5d: { Detect: 90, Deter: 85, Deny: 75, Deliver: 75, Destroy: 60 },
+          weightsRev5d: { "Reverse Detect": 95, "Reverse Deter": 55, "Reverse Deny": 80, "Reverse Deliver": 60, "Reverse Destroy": 70 },
+          bosTiers: {
+            c2_one_control: "Secondary", isr: "Primary", mobility: "Primary", counter_mobility: "Supporting",
+            firepower: "Supporting", counter_intelligence: "Supporting", logistics: "Primary",
+            tactics_maneuver: "Secondary", counter_surveillance: "Primary", counter_reconnaissance: "Secondary"
+          },
+          terrainNotes: "Open desert expanse, extreme daytime thermal contrast, dust-haze windows.",
+          adversaryNotes: "Long-range mobile raiding columns and overhead thermal sensors.",
+          forceFootprint: "Long-range mobile special operations patrol with pre-positioned desert caches.",
+          plannerNotes: "Move during thermal crossover / dust windows; disperse caches along deep axes.",
+          concept: "A long-range, high-mobility desert surveillance and interdiction concept using heat/dust-window timing, dispersed movement, and extended endurance sustainment where natural concealment is scarce."
+        },
+        {
+          num: 11,
+          codename: "Labyrinth Pulse",
+          environment: "Dense Urban / Built-Up Environment",
+          objectiveIds: ["obj_contingency", "obj_asset_protection"],
+          weights5d: { Detect: 95, Deter: 50, Deny: 75, Deliver: 85, Destroy: 90 },
+          weightsRev5d: { "Reverse Detect": 80, "Reverse Deter": 60, "Reverse Deny": 65, "Reverse Deliver": 95, "Reverse Destroy": 85 },
+          bosTiers: {
+            c2_one_control: "Primary", isr: "Secondary", mobility: "Secondary", counter_mobility: "Supporting",
+            firepower: "Primary", counter_intelligence: "Primary", logistics: "Supporting",
+            tactics_maneuver: "Secondary", counter_surveillance: "Secondary", counter_reconnaissance: "Primary"
+          },
+          terrainNotes: "High-density multi-story structures, subterranean utilities, civilian presence.",
+          adversaryNotes: "Covert urban cells, rooftop spotters, and non-combatant concealment.",
+          forceFootprint: "Precision urban assault element with integrated intelligence and non-lethal containment.",
+          plannerNotes: "Zero collateral tolerance; neutralize rooftop spotters prior to breach.",
+          concept: "A precision urban special-action concept prioritizing intelligence vetting, tight command control, spotter neutralization, and discriminate engagement to isolate threats inside complex built-up areas."
+        },
+        {
+          num: 12,
+          codename: "Archipelago Ward",
+          environment: "Multi-Island / Littoral Chain",
+          objectiveIds: ["obj_asset_protection", "obj_synergy"],
+          weights5d: { Detect: 90, Deter: 80, Deny: 95, Deliver: 80, Destroy: 60 },
+          weightsRev5d: { "Reverse Detect": 75, "Reverse Deter": 70, "Reverse Deny": 95, "Reverse Deliver": 75, "Reverse Destroy": 80 },
+          bosTiers: {
+            c2_one_control: "Primary", isr: "Primary", mobility: "Primary", counter_mobility: "Primary",
+            firepower: "Supporting", counter_intelligence: "Secondary", logistics: "Secondary",
+            tactics_maneuver: "Secondary", counter_surveillance: "Supporting", counter_reconnaissance: "Supporting"
+          },
+          terrainNotes: "Dispersed island chain, narrow inter-island channels, limited landing beaches.",
+          adversaryNotes: "Amphibious probing parties seeking uninhabited island footholds.",
+          forceFootprint: "Distributed Maritime and Air Special Operations Components with rapid cross-channel lift.",
+          plannerNotes: "Maintain cross-channel rapid shift readiness and deny primary landing coves.",
+          concept: "A distributed island-chain security and rapid-response concept linking coastal/maritime observation, channel/landing-point denial, and fast cross-channel team shifts across dispersed islands."
+        }
+      ];
+
+      const CODENAME_PART_A = [
+        "Vanguard", "Bastion", "Obsidian", "Sentinel", "Cobalt", "Aegis",
+        "Horizon", "Tempest", "Crest", "Citadel", "Meridian", "Granite"
+      ];
+
+      const CODENAME_PART_B = [
+        "Strider", "Watch", "Breaker", "Lance", "Falcon", "Ward",
+        "Vector", "Hammer", "Pulse", "Crown", "Shadow", "Anchor"
+      ];
+
+      const STORAGE_KEY = "jsof_console_state_v1";
+
+      /* =====================================================================
+         2. STATE MANAGEMENT
+         ===================================================================== */
+      function defaultWeights5d() {
+        return { Detect: 85, Deter: 60, Deny: 90, Deliver: 85, Destroy: 55 };
+      }
+
+      function defaultWeightsRev5d() {
+        return {
+          "Reverse Detect": 90,
+          "Reverse Deter": 55,
+          "Reverse Deny": 80,
+          "Reverse Deliver": 65,
+          "Reverse Destroy": 75
+        };
+      }
+
+      function defaultBosTiers() {
+        return {
+          c2_one_control: "Primary",
+          isr: "Primary",
+          mobility: "Primary",
+          counter_mobility: "Secondary",
+          firepower: "Supporting",
+          counter_intelligence: "Secondary",
+          logistics: "Supporting",
+          tactics_maneuver: "Primary",
+          counter_surveillance: "Secondary",
+          counter_reconnaissance: "Supporting"
+        };
+      }
+
+      function createInitialState() {
+        return {
+          activeTab: "synthesizer",
+          draft: {
+            codename: "Aegis Vector",
+            selectedObjectives: ["obj_synergy", "obj_behind_lines", "obj_asset_protection"],
+            customObjective: "",
+            environment: "Littoral and Island Contingency",
+            customEnvName: "",
+            terrainConstraints: "",
+            adversaryProfile: "",
+            forceFootprint: "",
+            plannerNotes: "",
+            weights5d: defaultWeights5d(),
+            weightsRev5d: defaultWeightsRev5d(),
+            customTargetAction: "",
+            bosTiers: defaultBosTiers()
+          },
+          savedOperations: [],
+          compareIds: []
+        };
+      }
+
+      let state = loadState();
+      let modalMode = "markdown";
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createInitialState();
+          const parsed = JSON.parse(raw);
+          const base = createInitialState();
+          const d = parsed.draft || {};
+          return {
+            activeTab: parsed.activeTab || base.activeTab,
+            draft: {
+              codename: d.codename || base.draft.codename,
+              selectedObjectives: Array.isArray(d.selectedObjectives) && d.selectedObjectives.length
+                ? d.selectedObjectives
+                : base.draft.selectedObjectives,
+              customObjective: d.customObjective || "",
+              environment: d.environment || base.draft.environment,
+              customEnvName: d.customEnvName || "",
+              terrainConstraints: d.terrainConstraints || "",
+              adversaryProfile: d.adversaryProfile || "",
+              forceFootprint: d.forceFootprint || "",
+              plannerNotes: d.plannerNotes || "",
+              weights5d: Object.assign(defaultWeights5d(), d.weights5d || {}),
+              weightsRev5d: Object.assign(defaultWeightsRev5d(), d.weightsRev5d || {}),
+              customTargetAction: d.customTargetAction || "",
+              bosTiers: Object.assign(defaultBosTiers(), d.bosTiers || {})
+            },
+            savedOperations: Array.isArray(parsed.savedOperations) ? parsed.savedOperations : [],
+            compareIds: Array.isArray(parsed.compareIds) ? parsed.compareIds.slice(0, 2) : []
+          };
+        } catch (e) {
+          return createInitialState();
+        }
+      }
+
+      function persistState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Safe fallback if storage is restricted
+        }
+      }
+
+      function notify(msg) {
+        const el = document.getElementById("toastBanner");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(notify._t);
+        notify._t = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      /* =====================================================================
+         3. COMPOSITIONAL SYNTHESIS ENGINE
+         ===================================================================== */
+      function resolveEnvironmentLabel(draft) {
+        if (draft.environment === "Custom Operating Environment") {
+          return (draft.customEnvName || "").trim() || "Custom Operating Environment";
+        }
+        return draft.environment;
+      }
+
+      function tierRank(tier) {
+        if (tier === "Primary") return 3;
+        if (tier === "Secondary") return 2;
+        if (tier === "Supporting") return 1;
+        return 0;
+      }
+
+      function synthesizeBrief(draft) {
+        const codename = (draft.codename || "").trim() || "Objective Vector";
+        const envLabel = resolveEnvironmentLabel(draft);
+        const objectives = CORE_OBJECTIVES.filter((o) => draft.selectedObjectives.includes(o.id));
+        const customObj = (draft.customObjective || "").trim();
+        const terrainConstraints = (draft.terrainConstraints || "").trim();
+        const adversaryProfile = (draft.adversaryProfile || "").trim();
+        const forceFootprint = (draft.forceFootprint || "").trim();
+        const plannerNotes = (draft.plannerNotes || "").trim();
+        const customTargetAction = (draft.customTargetAction || "").trim();
+
+        const active5d = FORWARD_5D
+          .map((p) => ({ ...p, weight: Number(draft.weights5d[p.key] || 0) }))
+          .filter((p) => p.weight > 0)
+          .sort((a, b) => b.weight - a.weight);
+
+        const activeRev5d = REVERSE_5D
+          .map((p) => ({ ...p, weight: Number(draft.weightsRev5d[p.key] || 0) }))
+          .filter((p) => p.weight > 0)
+          .sort((a, b) => b.weight - a.weight);
+
+        const activeBos = BOS_CATALOG
+          .map((b) => ({ ...b, tier: draft.bosTiers[b.id] || "Off" }))
+          .filter((b) => b.tier !== "Off")
+          .sort((a, b) => tierRank(b.tier) - tierRank(a.tier));
+
+        const primaryBos = activeBos.filter((b) => b.tier === "Primary");
+
+        const top5d = active5d.slice(0, 3);
+        const topRev5d = activeRev5d.slice(0, 3);
+
+        const objNames = objectives.map((o) => o.title);
+        if (customObj) objNames.push(customObj);
+
+        const lead5dStr = top5d.length ? top5d.map((p) => `${p.key} (${p.weight}%)`).join(", ") : "Balanced 5D Posture";
+        const leadRevStr = topRev5d.length ? topRev5d.map((p) => `${p.key} (${p.weight}%)`).join(", ") : "Balanced Reverse 5D Protection";
+        const leadBosStr = primaryBos.length
+          ? primaryBos.map((b) => b.shortName).join(", ")
+          : (activeBos.slice(0, 3).map((b) => b.shortName).join(", ") || "Unified Joint BOS");
+
+        let narrative =
+          `Operation ${codename} is a Joint Special Operations concept engineered for ${envLabel}, ` +
+          `derived strictly from ${objNames.length ? objNames.join("; ") : "joint special operations objectives"}. ` +
+          `The concept concentrates forward operational weight on ${lead5dStr} while enforcing ${leadRevStr} ` +
+          `through prioritized employment of ${leadBosStr}.`;
+
+        if (customTargetAction) {
+          narrative += ` Specific target/denial focus: ${customTargetAction}.`;
+        }
+        if (terrainConstraints) {
+          narrative += ` Sector terrain and environmental friction accounted for: ${terrainConstraints}.`;
+        }
+        if (adversaryProfile) {
+          narrative += ` Structured to counter adversary posture characterized by: ${adversaryProfile}.`;
+        }
+        if (forceFootprint) {
+          narrative += ` Force posture and constraints: ${forceFootprint}.`;
+        }
+
+        const leadDetect = active5d.find((p) => p.key === "Detect") || top5d[0];
+        const leadAction = top5d[0];
+        const leadShield = topRev5d[0];
+
+        const phases = [
+          {
+            title: "Phase I — Shaping, Cueing & Signature Concealment",
+            body: `Establish early situational clarity (${leadDetect ? leadDetect.key : "Detect"}) while enforcing ${leadShield ? leadShield.key : "Reverse Detect"} across multi-domain approach corridors.` +
+              (terrainConstraints ? ` Synchronize movement windows to sector conditions (${terrainConstraints}).` : " Coordinate joint ISR cueing without telegraphing intent.")
+          },
+          {
+            title: "Phase II — Clandestine Access & Corridor Control",
+            body: `Project lean Special Warfare Elements using ${primaryBos.map((b) => b.shortName).slice(0, 2).join(" and ") || "Mobility and One Control"} while preventing adversary interdiction (${activeRev5d.find((p) => p.key === "Reverse Deny") ? "Reverse Deny" : "Reverse Access Control"}).` +
+              (forceFootprint ? ` Maintain force footprint discipline (${forceFootprint}).` : "")
+          },
+          {
+            title: "Phase III — Decisive Objective Execution",
+            body: `Execute primary ${leadAction ? leadAction.key : "Deliver/Deny"} effect against prioritized objective nodes.` +
+              (customTargetAction ? ` Concentrate decisive action on: ${customTargetAction}.` : " Apply discriminate, time-compressed action to achieve Joint Force Commander objectives.")
+          },
+          {
+            title: "Phase IV — Extraction, Consolidation & Force Preservation",
+            body: `Execute clean disengagement or handover under ${activeRev5d.find((p) => p.key === "Reverse Destroy") ? "Reverse Destroy" : "force protection"} protocols.` +
+              (plannerNotes ? ` Enforce Joint Force Commander guidance throughout: ${plannerNotes}.` : " Preserve operational momentum and zero-trace posture post-action.")
+          }
+        ];
+
+        const lead5dKey = (top5d[0] && top5d[0].key) || "Detect";
+        const leadRevKey = (topRev5d[0] && topRev5d[0].key) || "Reverse Detect";
+
+        const bosPlan = activeBos.map((b) => ({
+          id: b.id,
+          name: b.name,
+          shortName: b.shortName,
+          tier: b.tier,
+          definition: b.definition,
+          forwardDirective: b.cells[lead5dKey] || b.cells.Detect,
+          reverseDirective: b.cells[leadRevKey] || b.cells["Reverse Detect"]
+        }));
+
+        const dExecutionRows = active5d.map((p) => ({
+          pillar: p.key,
+          weight: p.weight,
+          target: customTargetAction && p === active5d[0]
+            ? `${p.target} [Custom Focus: ${customTargetAction}]`
+            : p.target,
+          meaning: p.meaning
+        }));
+
+        const revProtectionRows = activeRev5d.map((p) => ({
+          pillar: p.key,
+          weight: p.weight,
+          prevented: customTargetAction && p === activeRev5d[0]
+            ? `${p.prevented} [Custom Focus: ${customTargetAction}]`
+            : p.prevented,
+          meaning: p.meaning
+        }));
+
+        return {
+          codename,
+          environment: envLabel,
+          objectives,
+          customObjective: customObj,
+          terrainConstraints,
+          adversaryProfile,
+          forceFootprint,
+          plannerNotes,
+          customTargetAction,
+          active5d,
+          activeRev5d,
+          activeBos,
+          primaryBos,
+          narrative,
+          phases,
+          bosPlan,
+          dExecutionRows,
+          revProtectionRows
+        };
+      }
+
+      /* =====================================================================
+         4. RENDERING: TAB 1 (SYNTHESIZER CONTROLS & GENERATED BRIEF)
+         ===================================================================== */
+      function populateSelectors() {
+        const envSel = document.getElementById("selectEnvironment");
+        const catEnvSel = document.getElementById("filterCatalogEnv");
+        const catBosSel = document.getElementById("filterCatalogBos");
+        const matBosSel = document.getElementById("matrixFilterBos");
+        const matDSel = document.getElementById("matrixHighlightD");
+
+        envSel.innerHTML = ENVIRONMENTS.map((e) => `<option value="${esc(e)}">${esc(e)}</option>`).join("");
+
+        ENVIRONMENTS.filter((e) => e !== "Custom Operating Environment").forEach((e) => {
+          const opt = document.createElement("option");
+          opt.value = e;
+          opt.textContent = e;
+          catEnvSel.appendChild(opt);
+        });
+
+        BOS_CATALOG.forEach((b) => {
+          const o1 = document.createElement("option");
+          o1.value = b.id;
+          o1.textContent = b.name;
+          catBosSel.appendChild(o1);
+
+          const o2 = document.createElement("option");
+          o2.value = b.id;
+          o2.textContent = b.name;
+          matBosSel.appendChild(o2);
+        });
+
+        ALL_D_PILLARS.forEach((d) => {
+          const o = document.createElement("option");
+          o.value = d;
+          o.textContent = d;
+          matDSel.appendChild(o);
+        });
+      }
+
+      function renderSynthesizerInputs() {
+        const d = state.draft;
+
+        document.getElementById("inputCodename").value = d.codename;
+        document.getElementById("selectEnvironment").value = d.environment;
+        document.getElementById("customEnvNameWrap").style.display =
+          d.environment === "Custom Operating Environment" ? "block" : "none";
+        document.getElementById("inputCustomEnvName").value = d.customEnvName;
+        document.getElementById("inputCustomObjective").value = d.customObjective;
+        document.getElementById("inputTerrainConstraints").value = d.terrainConstraints;
+        document.getElementById("inputAdversaryProfile").value = d.adversaryProfile;
+        document.getElementById("inputForceFootprint").value = d.forceFootprint;
+        document.getElementById("inputPlannerNotes").value = d.plannerNotes;
+        document.getElementById("inputCustomTargetAction").value = d.customTargetAction;
+
+        // Core Objectives Checkboxes
+        const objWrap = document.getElementById("coreObjectivesList");
+        objWrap.innerHTML = CORE_OBJECTIVES.map((obj) => {
+          const isChecked = d.selectedObjectives.includes(obj.id);
+          return `
+            <label class="obj-check-item ${isChecked ? "checked" : ""}">
+              <input type="checkbox" class="core-obj-cb" value="${esc(obj.id)}" ${isChecked ? "checked" : ""} />
+              <span><strong>${esc(obj.title)}:</strong> ${esc(obj.detail)}</span>
+            </label>
+          `;
+        }).join("");
+
+        objWrap.querySelectorAll(".core-obj-cb").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const selected = Array.from(objWrap.querySelectorAll(".core-obj-cb:checked")).map((x) => x.value);
+            if (!selected.length && !(state.draft.customObjective || "").trim()) {
+              cb.checked = true;
+              notify("Select at least one core objective or enter a custom objective.");
+              return;
+            }
+            state.draft.selectedObjectives = selected;
+            persistState();
+            renderSynthesizerInputs();
+            renderSynthesizedBrief();
+          });
+        });
+
+        // Forward 5D Sliders
+        const f5Wrap = document.getElementById("forward5dSliders");
+        f5Wrap.innerHTML = FORWARD_5D.map((p) => {
+          const val = Number(d.weights5d[p.key] || 0);
+          return `
+            <div class="d-slider-box ${val > 0 ? "active-5d" : ""}">
+              <div class="d-slider-top">
+                <span>${esc(p.key)}</span>
+                <span class="d-slider-val" id="lbl5d_${esc(p.key)}">${val}%</span>
+              </div>
+              <input type="range" min="0" max="100" step="5" value="${val}" data-5d-key="${esc(p.key)}" class="slider-5d" />
+            </div>
+          `;
+        }).join("");
+
+        f5Wrap.querySelectorAll(".slider-5d").forEach((sl) => {
+          sl.addEventListener("input", () => {
+            const key = sl.getAttribute("data-5d-key");
+            const val = Number(sl.value);
+            state.draft.weights5d[key] = val;
+            const lbl = document.getElementById("lbl5d_" + key);
+            if (lbl) lbl.textContent = val + "%";
+            sl.closest(".d-slider-box").classList.toggle("active-5d", val > 0);
+            persistState();
+            renderSynthesizedBrief();
+          });
+        });
+
+        // Reverse 5D Sliders
+        const r5Wrap = document.getElementById("reverse5dSliders");
+        r5Wrap.innerHTML = REVERSE_5D.map((p) => {
+          const val = Number(d.weightsRev5d[p.key] || 0);
+          const safeId = p.key.replace(/\s+/g, "_");
+          return `
+            <div class="d-slider-box ${val > 0 ? "active-rev" : ""}">
+              <div class="d-slider-top">
+                <span>${esc(p.key)}</span>
+                <span class="d-slider-val" id="lblRev_${esc(safeId)}">${val}%</span>
+              </div>
+              <input type="range" min="0" max="100" step="5" value="${val}" data-rev-key="${esc(p.key)}" class="slider-rev" />
+            </div>
+          `;
+        }).join("");
+
+        r5Wrap.querySelectorAll(".slider-rev").forEach((sl) => {
+          sl.addEventListener("input", () => {
+            const key = sl.getAttribute("data-rev-key");
+            const val = Number(sl.value);
+            state.draft.weightsRev5d[key] = val;
+            const safeId = key.replace(/\s+/g, "_");
+            const lbl = document.getElementById("lblRev_" + safeId);
+            if (lbl) lbl.textContent = val + "%";
+            sl.closest(".d-slider-box").classList.toggle("active-rev", val > 0);
+            persistState();
+            renderSynthesizedBrief();
+          });
+        });
+
+        // 10 BOS Priority Ranker
+        const bosWrap = document.getElementById("bosPriorityList");
+        const tiers = ["Primary", "Secondary", "Supporting", "Off"];
+        bosWrap.innerHTML = BOS_CATALOG.map((b) => {
+          const currentTier = d.bosTiers[b.id] || "Supporting";
+          const rowClass = currentTier === "Primary"
+            ? "tier-primary"
+            : (currentTier === "Secondary" ? "tier-secondary" : "");
+          return `
+            <div class="bos-priority-row ${rowClass}">
+              <span class="bos-priority-name">${esc(b.name)}</span>
+              <select class="bos-priority-select" data-bos-tier-id="${esc(b.id)}">
+                ${tiers.map((t) => `<option value="${t}" ${currentTier === t ? "selected" : ""}>${t}</option>`).join("")}
+              </select>
+            </div>
+          `;
+        }).join("");
+
+        bosWrap.querySelectorAll(".bos-priority-select").forEach((sel) => {
+          sel.addEventListener("change", () => {
+            const id = sel.getAttribute("data-bos-tier-id");
+            state.draft.bosTiers[id] = sel.value;
+            persistState();
+            renderSynthesizerInputs();
+            renderSynthesizedBrief();
+          });
+        });
+      }
+
+      function renderSynthesizedBrief() {
+        const brief = synthesizeBrief(state.draft);
+        const container = document.getElementById("briefContainer");
+
+        const objItems = brief.objectives
+          .map((o) => `<li style="margin-bottom: 4px;"><strong>${esc(o.title)}:</strong> ${esc(o.detail)}</li>`)
+          .join("") +
+          (brief.customObjective
+            ? `<li style="margin-bottom: 4px;"><strong>Custom Objective:</strong> ${esc(brief.customObjective)}</li>`
+            : "");
+
+        const exec5dRowsHtml = brief.dExecutionRows.length
+          ? brief.dExecutionRows.map((r) => `
+              <tr>
+                <td><strong>${esc(r.pillar)}</strong></td>
+                <td style="font-family: var(--font-mono);">${r.weight}%</td>
+                <td>${esc(r.target)}</td>
+                <td>${esc(r.meaning)}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="4">Raise at least one Forward 5D weight above 0% to populate the 5D Execution Plan.</td></tr>`;
+
+        const revProtRowsHtml = brief.revProtectionRows.length
+          ? brief.revProtectionRows.map((r) => `
+              <tr>
+                <td><strong>${esc(r.pillar)}</strong></td>
+                <td style="font-family: var(--font-mono);">${r.weight}%</td>
+                <td>${esc(r.prevented)}</td>
+                <td>${esc(r.meaning)}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="4">Raise at least one Reverse 5D weight above 0% to populate the Reverse 5D Protection Plan.</td></tr>`;
+
+        const bosRowsHtml = brief.bosPlan.length
+          ? brief.bosPlan.map((b) => `
+              <tr class="${b.tier === "Primary" ? "row-primary" : ""}">
+                <td><strong>${esc(b.name)}</strong></td>
+                <td><span class="chip ${b.tier === "Primary" ? "chip-gold" : (b.tier === "Secondary" ? "chip-olive" : "")}">${esc(b.tier)}</span></td>
+                <td>${esc(b.forwardDirective)}</td>
+                <td>${esc(b.reverseDirective)}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="4">Enable at least one Battle Operating System in Section C to populate the BOS Integration Matrix.</td></tr>`;
+
+        const phasesHtml = brief.phases
+          .map((ph) => `
+            <div class="phase-box">
+              <div class="phase-box-title">${esc(ph.title)}</div>
+              <p>${esc(ph.body)}</p>
+            </div>
+          `)
+          .join("");
+
+        container.innerHTML = `
+          <div class="brief-action-bar no-print">
+            <button type="button" class="btn btn-gold btn-sm" id="btnBriefSaveLibrary">Save to Session Library</button>
+            <button type="button" class="btn btn-olive btn-sm" id="btnBriefExportMd">Download Brief (.md)</button>
+            <button type="button" class="btn btn-sm" id="btnBriefExportJson">Download Config (.json)</button>
+            <button type="button" class="btn btn-sm" id="btnBriefPrint">Print / Save as PDF</button>
+          </div>
+
+          <!-- 1. OPERATIONAL HEADER -->
+          <div class="brief-hero">
+            <div class="brief-hero-top">
+              <div>
+                <div class="brief-kicker">Joint Special Operations Concept Brief // Objective-Derived</div>
+                <h2 class="brief-codename">Operation ${esc(brief.codename)}</h2>
+              </div>
+              <span class="env-pill">${esc(brief.environment)}</span>
+            </div>
+
+            <p class="brief-summary">${esc(brief.narrative)}</p>
+
+            <div class="chip-row">
+              ${brief.active5d.map((p) => `<span class="chip chip-olive">${esc(p.key)}: ${p.weight}%</span>`).join("")}
+              ${brief.activeRev5d.map((p) => `<span class="chip chip-gold">${esc(p.key)}: ${p.weight}%</span>`).join("")}
+            </div>
+
+            <div class="brief-meta-strip">
+              <span><strong>Primary BOS:</strong> ${esc(brief.primaryBos.map((b) => b.shortName).join(", ") || "None")}</span>
+              <span><strong>Active BOS:</strong> ${brief.activeBos.length} / 10</span>
+              <span><strong>Derivation Standard:</strong> Mission Objectives &amp; Goals Only</span>
+            </div>
+          </div>
+
+          <!-- 2. OBJECTIVE ALIGNMENT -->
+          <div class="brief-section">
+            <h3>1. Objective Alignment &amp; Sector Context</h3>
+            <ul style="margin: 0 0 10px 0; padding-left: 18px; color: var(--text-secondary); font-size: 12.5px;">
+              ${objItems || "<li>No objective selected.</li>"}
+            </ul>
+            ${brief.terrainConstraints ? `<p style="margin: 4px 0; font-size: 12.5px; color: var(--text-secondary);"><strong style="color: var(--gold-bright);">Terrain &amp; Friction Conditions:</strong> ${esc(brief.terrainConstraints)}</p>` : ""}
+            ${brief.adversaryProfile ? `<p style="margin: 4px 0; font-size: 12.5px; color: var(--text-secondary);"><strong style="color: var(--gold-bright);">Threat &amp; Friction Profile:</strong> ${esc(brief.adversaryProfile)}</p>` : ""}
+            ${brief.forceFootprint ? `<p style="margin: 4px 0; font-size: 12.5px; color: var(--text-secondary);"><strong style="color: var(--gold-bright);">Force Footprint &amp; Constraints:</strong> ${esc(brief.forceFootprint)}</p>` : ""}
+            ${brief.plannerNotes ? `<p style="margin: 4px 0; font-size: 12.5px; color: var(--text-secondary);"><strong style="color: var(--gold-bright);">Planner Notes &amp; Commander Guidance:</strong> ${esc(brief.plannerNotes)}</p>` : ""}
+          </div>
+
+          <!-- 3. 5D EXECUTION PLAN -->
+          <div class="brief-section">
+            <h3>2. 5D Execution Plan</h3>
+            <div class="table-scroll">
+              <table class="tactical-table">
+                <thead>
+                  <tr>
+                    <th>5D Pillar</th>
+                    <th>Weight</th>
+                    <th>Target of Action</th>
+                    <th>Operational Meaning</th>
+                  </tr>
+                </thead>
+                <tbody>${exec5dRowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 4. REVERSE 5D PROTECTION PLAN -->
+          <div class="brief-section">
+            <h3>3. Reverse 5D Protection Plan</h3>
+            <div class="table-scroll">
+              <table class="tactical-table">
+                <thead>
+                  <tr>
+                    <th>Reverse 5D Pillar</th>
+                    <th>Weight</th>
+                    <th>Adversarial Action Prevented</th>
+                    <th>Operational Meaning</th>
+                  </tr>
+                </thead>
+                <tbody>${revProtRowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 5. PRIORITIZED BOS INTEGRATION MATRIX -->
+          <div class="brief-section">
+            <h3>4. Prioritized BOS Integration Matrix</h3>
+            <div class="table-scroll">
+              <table class="tactical-table">
+                <thead>
+                  <tr>
+                    <th>Battle Operating System</th>
+                    <th>Priority Tier</th>
+                    <th>Primary 5D Execution Directive</th>
+                    <th>Primary Reverse 5D Protection Directive</th>
+                  </tr>
+                </thead>
+                <tbody>${bosRowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 6. PHASED CONCEPT OF OPERATIONS -->
+          <div class="brief-section">
+            <h3>5. Phased Concept of Operations</h3>
+            <div class="phases-grid">${phasesHtml}</div>
+          </div>
+        `;
+
+        document.getElementById("btnBriefSaveLibrary").addEventListener("click", saveCurrentToLibrary);
+        document.getElementById("btnBriefExportMd").addEventListener("click", () => {
+          const md = generateMarkdownFromBrief(brief);
+          const slug = (brief.codename || "joint_operation").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+          triggerDownload(slug + "_brief.md", md, "text/markdown;charset=utf-8");
+          openModal(`Operation ${brief.codename} — Markdown Brief`, md, "markdown", false);
+        });
+        document.getElementById("btnBriefExportJson").addEventListener("click", () => {
+          const payload = {
+            type: "JSOF_OPERATION_CONFIG",
+            exportedAt: new Date().toISOString(),
+            draft: state.draft,
+            synthesizedBrief: brief
+          };
+          const jsonStr = JSON.stringify(payload, null, 2);
+          const slug = (brief.codename || "joint_operation").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+          triggerDownload(slug + "_config.json", jsonStr, "application/json;charset=utf-8");
+          openModal(`Operation ${brief.codename} — JSON Configuration`, jsonStr, "json", false);
+        });
+        document.getElementById("btnBriefPrint").addEventListener("click", () => window.print());
+      }
+
+      function saveCurrentToLibrary() {
+        const brief = synthesizeBrief(state.draft);
+        const record = {
+          id: "lib_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          codename: brief.codename,
+          environment: brief.environment,
+          savedAt: new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" }),
+          draft: JSON.parse(JSON.stringify(state.draft))
+        };
+        state.savedOperations.unshift(record);
+        persistState();
+        updateLibraryCountPill();
+        renderLibraryView();
+        notify(`Saved Operation ${brief.codename} to Session Library.`);
+      }
+
+      function updateLibraryCountPill() {
+        document.getElementById("libraryCountPill").textContent = String(state.savedOperations.length);
+      }
+
+      /* =====================================================================
+         5. RENDERING: TAB 2 (SAVED SESSION LIBRARY & COMPARISON TABLE)
+         ===================================================================== */
+      function renderLibraryView() {
+        updateLibraryCountPill();
+        const grid = document.getElementById("libraryGrid");
+
+        if (!state.savedOperations.length) {
+          grid.innerHTML = `
+            <div class="card" style="grid-column: 1 / -1;">
+              <p style="margin: 0; color: var(--text-secondary);">
+                No operations saved in this browser session yet. Configure an operation in <strong>Operation Synthesizer</strong> and click <strong>Save to Session Library</strong>.
+              </p>
+            </div>
+          `;
+          document.getElementById("comparePanel").style.display = "none";
+          return;
+        }
+
+        grid.innerHTML = state.savedOperations.map((rec) => {
+          const brief = synthesizeBrief(rec.draft);
+          const isCompared = state.compareIds.includes(rec.id);
+          return `
+            <article class="lib-card ${isCompared ? "selected-compare" : ""}">
+              <div>
+                <div class="cat-num">SAVED // ${esc(rec.savedAt)}</div>
+                <h3 class="cat-title">Operation ${esc(rec.codename)}</h3>
+                <div class="cat-env">${esc(rec.environment)}</div>
+                <p class="cat-desc">${esc(brief.narrative)}</p>
+                <div class="chip-row" style="margin-top: 10px;">
+                  ${brief.active5d.slice(0, 3).map((p) => `<span class="chip chip-olive">${esc(p.key)} ${p.weight}%</span>`).join("")}
+                  ${brief.primaryBos.slice(0, 3).map((b) => `<span class="chip chip-gold">${esc(b.shortName)}</span>`).join("")}
+                </div>
+              </div>
+              <div class="lib-card-actions">
+                <button type="button" class="btn btn-sm btn-gold" data-lib-load="${esc(rec.id)}">Load into Synthesizer</button>
+                <button type="button" class="btn btn-sm ${isCompared ? "btn-olive" : ""}" data-lib-compare="${esc(rec.id)}">
+                  ${isCompared ? "Selected for Compare" : "Compare"}
+                </button>
+                <button type="button" class="btn btn-sm btn-danger" data-lib-delete="${esc(rec.id)}">Delete</button>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("[data-lib-load]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-lib-load");
+            const rec = state.savedOperations.find((r) => r.id === id);
+            if (!rec) return;
+            state.draft = JSON.parse(JSON.stringify(rec.draft));
+            persistState();
+            switchTab("synthesizer");
+            renderSynthesizerInputs();
+            renderSynthesizedBrief();
+            notify(`Loaded Operation ${rec.codename} into Synthesizer.`);
+          });
+        });
+
+        grid.querySelectorAll("[data-lib-compare]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-lib-compare");
+            if (state.compareIds.includes(id)) {
+              state.compareIds = state.compareIds.filter((x) => x !== id);
+            } else {
+              if (state.compareIds.length >= 2) {
+                state.compareIds.shift();
+              }
+              state.compareIds.push(id);
+            }
+            persistState();
+            renderLibraryView();
+          });
+        });
+
+        grid.querySelectorAll("[data-lib-delete]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-lib-delete");
+            state.savedOperations = state.savedOperations.filter((r) => r.id !== id);
+            state.compareIds = state.compareIds.filter((x) => x !== id);
+            persistState();
+            renderLibraryView();
+            notify("Deleted operation from Session Library.");
+          });
+        });
+
+        renderSideBySideComparison();
+      }
+
+      function renderSideBySideComparison() {
+        const panel = document.getElementById("comparePanel");
+        const tableWrap = document.getElementById("compareTableContainer");
+        const validIds = state.compareIds.filter((id) => state.savedOperations.some((r) => r.id === id));
+
+        if (!validIds.length) {
+          panel.style.display = "none";
+          return;
+        }
+
+        panel.style.display = "block";
+        document.getElementById("compareStatusLabel").textContent =
+          validIds.length === 2 ? "2 OPERATIONS COMPARED" : "SELECT 1 MORE OPERATION TO COMPARE SIDE-BY-SIDE";
+
+        const briefs = validIds.map((id) => {
+          const rec = state.savedOperations.find((r) => r.id === id);
+          return { rec, brief: synthesizeBrief(rec.draft) };
+        });
+
+        const colA = briefs[0];
+        const colB = briefs[1] || null;
+
+        const rows = [
+          {
+            label: "Operation Codename",
+            valA: `Operation ${colA.brief.codename}`,
+            valB: colB ? `Operation ${colB.brief.codename}` : "—"
+          },
+          {
+            label: "Operating Environment",
+            valA: colA.brief.environment,
+            valB: colB ? colB.brief.environment : "—"
+          },
+          {
+            label: "Objective Alignment",
+            valA: colA.brief.objectives.map((o) => o.title).concat(colA.brief.customObjective ? [colA.brief.customObjective] : []).join("; ") || "None",
+            valB: colB ? (colB.brief.objectives.map((o) => o.title).concat(colB.brief.customObjective ? [colB.brief.customObjective] : []).join("; ") || "None") : "—"
+          },
+          {
+            label: "Weighted 5D Execution Focus",
+            valA: colA.brief.active5d.map((p) => `${p.key} (${p.weight}%)`).join(", ") || "None",
+            valB: colB ? (colB.brief.active5d.map((p) => `${p.key} (${p.weight}%)`).join(", ") || "None") : "—"
+          },
+          {
+            label: "Weighted Reverse 5D Protection",
+            valA: colA.brief.activeRev5d.map((p) => `${p.key} (${p.weight}%)`).join(", ") || "None",
+            valB: colB ? (colB.brief.activeRev5d.map((p) => `${p.key} (${p.weight}%)`).join(", ") || "None") : "—"
+          },
+          {
+            label: "Primary Battle Operating Systems",
+            valA: colA.brief.primaryBos.map((b) => b.shortName).join(", ") || "None",
+            valB: colB ? (colB.brief.primaryBos.map((b) => b.shortName).join(", ") || "None") : "—"
+          },
+          {
+            label: "Terrain & Friction Conditions",
+            valA: colA.brief.terrainConstraints || "Standard Sector Baseline",
+            valB: colB ? (colB.brief.terrainConstraints || "Standard Sector Baseline") : "—"
+          },
+          {
+            label: "Threat & Friction Profile",
+            valA: colA.brief.adversaryProfile || "Standard Asymmetric Profile",
+            valB: colB ? (colB.brief.adversaryProfile || "Standard Asymmetric Profile") : "—"
+          },
+          {
+            label: "Force Footprint & Constraints",
+            valA: colA.brief.forceFootprint || "Lean Joint Special Warfare Element",
+            valB: colB ? (colB.brief.forceFootprint || "Lean Joint Special Warfare Element") : "—"
+          },
+          {
+            label: "Concept Summary",
+            valA: colA.brief.narrative,
+            valB: colB ? colB.brief.narrative : "—"
+          }
+        ];
+
+        tableWrap.innerHTML = `
+          <table class="tactical-table">
+            <thead>
+              <tr>
+                <th style="width: 22%;">Architectural Dimension</th>
+                <th style="width: 39%;">Operation ${esc(colA.brief.codename)}</th>
+                <th style="width: 39%;">${colB ? "Operation " + esc(colB.brief.codename) : "Awaiting Second Selection"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((r) => `
+                <tr>
+                  <td><strong style="color: var(--gold-bright);">${esc(r.label)}</strong></td>
+                  <td>${esc(r.valA)}</td>
+                  <td>${esc(r.valB)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      /* =====================================================================
+         6. RENDERING: TAB 3 (TWELVE OBJECTIVE-DERIVED CATALOG)
+         ===================================================================== */
+      function renderCatalogView() {
+        const query = (document.getElementById("filterCatalogQuery").value || "").trim().toLowerCase();
+        const envFilter = document.getElementById("filterCatalogEnv").value;
+        const bosFilter = document.getElementById("filterCatalogBos").value;
+        const grid = document.getElementById("catalogGrid");
+
+        const matches = TWELVE_CATALOG_OPS.filter((op) => {
+          if (envFilter !== "ALL" && op.environment !== envFilter) return false;
+          if (bosFilter !== "ALL" && op.bosTiers[bosFilter] !== "Primary") return false;
+          if (query) {
+            const active5dKeys = Object.keys(op.weights5d).filter((k) => op.weights5d[k] >= 75);
+            const activeRevKeys = Object.keys(op.weightsRev5d).filter((k) => op.weightsRev5d[k] >= 75);
+            const primaryBosNames = BOS_CATALOG.filter((b) => op.bosTiers[b.id] === "Primary").map((b) => b.name);
+            const haystack = [
+              "Operation " + op.num,
+              op.codename,
+              op.environment,
+              op.concept,
+              active5dKeys.join(" "),
+              activeRevKeys.join(" "),
+              primaryBosNames.join(" ")
+            ].join(" ").toLowerCase();
+            if (!haystack.includes(query)) return false;
+          }
+          return true;
+        });
+
+        if (!matches.length) {
+          grid.innerHTML = `<div class="card" style="grid-column: 1 / -1;">No catalog operations match the current filter settings.</div>`;
+          return;
+        }
+
+        grid.innerHTML = matches.map((op) => {
+          const lead5d = Object.entries(op.weights5d).filter(([, v]) => v >= 75).map(([k]) => k);
+          const leadRev = Object.entries(op.weightsRev5d).filter(([, v]) => v >= 75).map(([k]) => k);
+          const primaryBos = BOS_CATALOG.filter((b) => op.bosTiers[b.id] === "Primary").map((b) => b.shortName);
+
+          return `
+            <article class="cat-card">
+              <div>
+                <div class="cat-num">OPERATION #${String(op.num).padStart(2, "0")} // OBJECTIVE-DERIVED</div>
+                <h3 class="cat-title">${esc(op.codename)}</h3>
+                <div class="cat-env">${esc(op.environment)}</div>
+                <p class="cat-desc">${esc(op.concept)}</p>
+                <div class="chip-row" style="margin-top: 10px;">
+                  ${lead5d.map((k) => `<span class="chip chip-olive">${esc(k)}</span>`).join("")}
+                  ${leadRev.map((k) => `<span class="chip chip-gold">${esc(k)}</span>`).join("")}
+                </div>
+                <div class="chip-row" style="margin-top: 6px;">
+                  ${primaryBos.map((b) => `<span class="chip">BOS: ${esc(b)}</span>`).join("")}
+                </div>
+              </div>
+              <div class="row-flex" style="padding-top: 10px; border-top: 1px solid var(--border-subtle);">
+                <button type="button" class="btn btn-sm btn-gold" data-clone-catalog="${op.num}" style="flex: 1;">
+                  Clone to Synthesizer
+                </button>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("[data-clone-catalog]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const num = Number(btn.getAttribute("data-clone-catalog"));
+            const op = TWELVE_CATALOG_OPS.find((x) => x.num === num);
+            if (!op) return;
+            state.draft = {
+              codename: op.codename,
+              selectedObjectives: op.objectiveIds.slice(),
+              customObjective: "",
+              environment: op.environment,
+              customEnvName: "",
+              terrainConstraints: op.terrainNotes || "",
+              adversaryProfile: op.adversaryNotes || "",
+              forceFootprint: op.forceFootprint || "",
+              plannerNotes: op.plannerNotes || "",
+              weights5d: Object.assign({}, op.weights5d),
+              weightsRev5d: Object.assign({}, op.weightsRev5d),
+              customTargetAction: "",
+              bosTiers: Object.assign({}, op.bosTiers)
+            };
+            persistState();
+            switchTab("synthesizer");
+            renderSynthesizerInputs();
+            renderSynthesizedBrief();
+            notify(`Cloned Operation ${op.codename} into Synthesizer for customization.`);
+          });
+        });
+      }
+
+      /* =====================================================================
+         7. RENDERING: TAB 4 (10x10 MATRIX EXPLORER WITH CELL INSPECTOR)
+         ===================================================================== */
+      function renderMatrixView() {
+        const search = (document.getElementById("matrixSearchInput").value || "").trim().toLowerCase();
+        const bosFilter = document.getElementById("matrixFilterBos").value;
+        const highlightD = document.getElementById("matrixHighlightD").value;
+        const container = document.getElementById("matrixTableContainer");
+
+        const rows = bosFilter === "ALL"
+          ? BOS_CATALOG
+          : BOS_CATALOG.filter((b) => b.id === bosFilter);
+
+        container.innerHTML = `
+          <table class="tactical-table">
+            <thead>
+              <tr>
+                <th>Battle Operating System</th>
+                ${ALL_D_PILLARS.map((d) => `
+                  <th class="${highlightD === d ? "matrix-highlight-cell" : ""}">${esc(d)}</th>
+                `).join("")}
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((b) => `
+                <tr>
+                  <td>
+                    <strong style="color: var(--gold-bright);">${esc(b.shortName)}</strong>
+                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">${esc(b.definition)}</div>
+                  </td>
+                  ${ALL_D_PILLARS.map((d) => {
+                    const txt = b.cells[d] || "";
+                    const isColMatch = highlightD === d;
+                    const isTextMatch = search && txt.toLowerCase().includes(search);
+                    const cls = (isColMatch || isTextMatch) ? "matrix-highlight-cell" : "";
+                    return `<td class="matrix-cell-btn ${cls}" data-inspect-bos="${esc(b.id)}" data-inspect-d="${esc(d)}">${esc(txt)}</td>`;
+                  }).join("")}
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
+
+        container.querySelectorAll("[data-inspect-bos]").forEach((cell) => {
+          cell.addEventListener("click", () => {
+            const bosId = cell.getAttribute("data-inspect-bos");
+            const dKey = cell.getAttribute("data-inspect-d");
+            const bosObj = BOS_CATALOG.find((x) => x.id === bosId);
+            if (!bosObj) return;
+
+            const isReverse = dKey.startsWith("Reverse ");
+            const reciprocalKey = isReverse ? dKey.replace("Reverse ", "") : ("Reverse " + dKey);
+            const dMeta = isReverse
+              ? REVERSE_5D.find((x) => x.key === dKey)
+              : FORWARD_5D.find((x) => x.key === dKey);
+
+            const inspector = document.getElementById("matrixCellInspector");
+            inspector.innerHTML = `
+              <div class="cat-num">MATRIX CELL INTERSECTION // ${esc(bosObj.name.toUpperCase())} &times; ${esc(dKey.toUpperCase())}</div>
+              <h3 class="cat-title" style="font-size: 15px; margin: 4px 0 6px 0; color: var(--gold-bright);">
+                ${esc(bosObj.cells[dKey])}
+              </h3>
+              <p style="margin: 0 0 6px 0; font-size: 12.5px; color: var(--text-secondary);">
+                <strong style="color: var(--text-primary);">BOS Functional Scope:</strong> ${esc(bosObj.definition)}
+              </p>
+              <p style="margin: 0 0 6px 0; font-size: 12.5px; color: var(--text-secondary);">
+                <strong style="color: var(--text-primary);">${esc(dKey)} Operational Meaning:</strong> ${esc(dMeta ? dMeta.meaning : "")}
+              </p>
+              <p style="margin: 0; font-size: 12.5px; color: var(--text-secondary);">
+                <strong style="color: var(--gold-bright);">Reciprocal Counterpart (${esc(reciprocalKey)}):</strong> ${esc(bosObj.cells[reciprocalKey] || "")}
+              </p>
+            `;
+          });
+        });
+      }
+
+      /* =====================================================================
+         8. MARKDOWN & JSON EXPORT / IMPORT / NAVIGATION
+         ===================================================================== */
+      function generateMarkdownFromBrief(brief) {
+        const lines = [
+          `# JOINT SPECIAL OPERATIONS CONCEPT BRIEF: OPERATION ${brief.codename.toUpperCase()}`,
+          "",
+          `**Operating Environment:** ${brief.environment}`,
+          "**Derivation Standard:** Derived strictly from mission objectives and goals via 5D, Reverse 5D, and the 10 Battle Operating Systems—independent of pre-existing infrastructure, legacy operations, or specific standing formations.",
+          "",
+          "## Operational Header & Concept Summary",
+          brief.narrative,
+          "",
+          "## 1. Objective Alignment & Sector Context",
+          ...brief.objectives.map((o) => `- **${o.title}:** ${o.detail}`),
+          ...(brief.customObjective ? [`- **Custom Mission Objective:** ${brief.customObjective}`] : []),
+          ...(brief.terrainConstraints ? [`- **Terrain & Friction Conditions:** ${brief.terrainConstraints}`] : []),
+          ...(brief.adversaryProfile ? [`- **Threat & Friction Profile:** ${brief.adversaryProfile}`] : []),
+          ...(brief.forceFootprint ? [`- **Force Footprint & Constraints:** ${brief.forceFootprint}`] : []),
+          ...(brief.plannerNotes ? [`- **Planner Notes & Commander Guidance:** ${brief.plannerNotes}`] : []),
+          "",
+          "## 2. 5D Execution Plan",
+          "| 5D Pillar | Weight | Target of Action | Operational Meaning |",
+          "| :--- | :--- | :--- | :--- |",
+          ...brief.dExecutionRows.map((r) => `| ${r.pillar} | ${r.weight}% | ${r.target} | ${r.meaning} |`),
+          "",
+          "## 3. Reverse 5D Protection Plan",
+          "| Reverse 5D Pillar | Weight | Adversarial Action Prevented | Operational Meaning |",
+          "| :--- | :--- | :--- | :--- |",
+          ...brief.revProtectionRows.map((r) => `| ${r.pillar} | ${r.weight}% | ${r.prevented} | ${r.meaning} |`),
+          "",
+          "## 4. Prioritized BOS Integration Matrix",
+          "| Battle Operating System | Priority Tier | Primary 5D Execution Directive | Primary Reverse 5D Protection Directive |",
+          "| :--- | :--- | :--- | :--- |",
+          ...brief.bosPlan.map((b) => `| ${b.name} | ${b.tier} | ${b.forwardDirective} | ${b.reverseDirective} |`),
+          "",
+          "## 5. Phased Concept of Operations",
+          ...brief.phases.map((p) => `- **${p.title}:** ${p.body}`)
+        ];
+        return lines.join("\n");
+      }
+
+      function triggerDownload(filename, content, mimeType) {
+        try {
+          const blob = new Blob([content], { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          notify("Downloaded " + filename);
+        } catch (e) {
+          notify("Export ready in preview dialog.");
+        }
+      }
+
+      function openModal(title, content, mode, allowImport) {
+        modalMode = mode;
+        document.getElementById("ioModalHeading").textContent = title;
+        document.getElementById("ioOutputTextarea").value = content;
+        document.getElementById("importPasteWrap").style.display = allowImport ? "block" : "none";
+        document.getElementById("importJsonTextarea").value = "";
+        document.getElementById("ioModal").classList.add("open");
+      }
+
+      function closeModal() {
+        document.getElementById("ioModal").classList.remove("open");
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        persistState();
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
+        });
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.toggle("active", panel.id === "panel-" + tabName);
+        });
+        if (tabName === "library") renderLibraryView();
+        if (tabName === "catalog") renderCatalogView();
+        if (tabName === "matrix") renderMatrixView();
+      }
+
+      /* =====================================================================
+         9. EVENT LISTENERS & STARTUP
+         ===================================================================== */
+      function attachEventListeners() {
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+        });
+
+        document.getElementById("inputCodename").addEventListener("input", (e) => {
+          state.draft.codename = e.target.value;
+          persistState();
+          renderSynthesizedBrief();
+        });
+
+        document.getElementById("btnAutoCodename").addEventListener("click", () => {
+          const a = CODENAME_PART_A[Math.floor(Math.random() * CODENAME_PART_A.length)];
+          const b = CODENAME_PART_B[Math.floor(Math.random() * CODENAME_PART_B.length)];
+          const generated = a + " " + b;
+          state.draft.codename = generated;
+          document.getElementById("inputCodename").value = generated;
+          persistState();
+          renderSynthesizedBrief();
+          notify("Generated Codename: " + generated);
+        });
+
+        document.getElementById("selectEnvironment").addEventListener("change", (e) => {
+          state.draft.environment = e.target.value;
+          document.getElementById("customEnvNameWrap").style.display =
+            e.target.value === "Custom Operating Environment" ? "block" : "none";
+          persistState();
+          renderSynthesizedBrief();
+        });
+
+        document.getElementById("inputCustomEnvName").addEventListener("input", (e) => {
+          state.draft.customEnvName = e.target.value;
+          persistState();
+          renderSynthesizedBrief();
+        });
+
+        document.getElementById("inputCustomObjective").addEventListener("input", (e) => {
+          state.draft.customObjective = e.target.value;
+          persistState();
+          renderSynthesizedBrief();
+        });
+
+        document.getElementById("inputTerrainConstraints").addEventListener("input", (e) => {
+          state.draft.terrainConstraints = e.target.value;
+          persistState();
+          renderSynthesizedBrief();
+        });
+
+        document.getElementById("inputAdversaryProfile").addEventListener("input", (e) => {
+          state.draft.adversaryProfile = e.target.value;
+          persistState();
+          renderSynthesizedBrief();
+        });
+
+        document.getElementById("inputForceFootprint").addEventListener("input", (e) => {
+          state.draft.forceFootprint = e.target.value;
+          persistState();
+          renderSynthesizedBrief();
+        });
+
+        document.getElementById("inputPlannerNotes").addEventListener("input", (e) => {
+          state.draft.plannerNotes = e.target.value;
+          persistState();
+          renderSynthesizedBrief();
+        });
+
+        document.getElementById("inputCustomTargetAction").addEventListener("input", (e) => {
+          state.draft.customTargetAction = e.target.value;
+          persistState();
+          renderSynthesizedBrief();
+        });
+
+        document.getElementById("btnSynthesizeConcept").addEventListener("click", () => {
+          renderSynthesizedBrief();
+          notify("Synthesized Joint Special Operations Concept Brief.");
+        });
+
+        // Library controls
+        document.getElementById("btnExportLibraryJson").addEventListener("click", () => {
+          const payload = {
+            type: "JSOF_LIBRARY_EXPORT",
+            exportedAt: new Date().toISOString(),
+            savedOperations: state.savedOperations
+          };
+          const jsonStr = JSON.stringify(payload, null, 2);
+          triggerDownload("jsof_session_library.json", jsonStr, "application/json;charset=utf-8");
+          openModal("Saved Session Library — JSON Backup", jsonStr, "json", false);
+        });
+
+        document.getElementById("btnClearCompare").addEventListener("click", () => {
+          state.compareIds = [];
+          persistState();
+          renderLibraryView();
+        });
+
+        // Catalog filters
+        document.getElementById("filterCatalogQuery").addEventListener("input", renderCatalogView);
+        document.getElementById("filterCatalogEnv").addEventListener("change", renderCatalogView);
+        document.getElementById("filterCatalogBos").addEventListener("change", renderCatalogView);
+        document.getElementById("btnResetCatalogFilters").addEventListener("click", () => {
+          document.getElementById("filterCatalogQuery").value = "";
+          document.getElementById("filterCatalogEnv").value = "ALL";
+          document.getElementById("filterCatalogBos").value = "ALL";
+          renderCatalogView();
+        });
+
+        // Matrix filters
+        document.getElementById("matrixSearchInput").addEventListener("input", renderMatrixView);
+        document.getElementById("matrixFilterBos").addEventListener("change", renderMatrixView);
+        document.getElementById("matrixHighlightD").addEventListener("change", renderMatrixView);
+        document.getElementById("btnResetMatrixFilters").addEventListener("click", () => {
+          document.getElementById("matrixSearchInput").value = "";
+          document.getElementById("matrixFilterBos").value = "ALL";
+          document.getElementById("matrixHighlightD").value = "NONE";
+          renderMatrixView();
+        });
+
+        // Header tools
+        document.getElementById("btnHeaderImportJson").addEventListener("click", () => {
+          const currentStateExport = {
+            type: "JSOF_SESSION_EXPORT",
+            draft: state.draft,
+            savedOperations: state.savedOperations
+          };
+          openModal("Import / Export Console JSON", JSON.stringify(currentStateExport, null, 2), "json", true);
+        });
+
+        document.getElementById("btnHeaderPrint").addEventListener("click", () => window.print());
+
+        document.getElementById("btnHeaderReset").addEventListener("click", () => {
+          state = createInitialState();
+          persistState();
+          renderSynthesizerInputs();
+          renderSynthesizedBrief();
+          renderLibraryView();
+          renderCatalogView();
+          renderMatrixView();
+          notify("Console reset to default objective-derived baseline.");
+        });
+
+        // Modal controls
+        document.getElementById("btnConfirmImportJson").addEventListener("click", () => {
+          const raw = (document.getElementById("importJsonTextarea").value || "").trim();
+          if (!raw) {
+            notify("Paste valid JSON before loading.");
+            return;
+          }
+          try {
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== "object") throw new Error("Bad JSON");
+            if (parsed.draft) {
+              state.draft = Object.assign(createInitialState().draft, parsed.draft);
+            }
+            if (Array.isArray(parsed.savedOperations)) {
+              state.savedOperations = parsed.savedOperations;
+            }
+            persistState();
+            renderSynthesizerInputs();
+            renderSynthesizedBrief();
+            renderLibraryView();
+            closeModal();
+            notify("Imported JSON data into console.");
+          } catch (e) {
+            notify("Invalid JSON format. Verify syntax and retry.");
+          }
+        });
+
+        document.getElementById("btnModalCopy").addEventListener("click", () => {
+          const ta = document.getElementById("ioOutputTextarea");
+          ta.select();
+          try {
+            document.execCommand("copy");
+            notify("Copied to clipboard.");
+          } catch (e) {
+            notify("Select text and copy manually.");
+          }
+        });
+
+        document.getElementById("btnModalDownload").addEventListener("click", () => {
+          const text = document.getElementById("ioOutputTextarea").value || "";
+          const slug = (state.draft.codename || "joint_operation").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+          const ext = modalMode === "json" ? ".json" : ".md";
+          const mime = modalMode === "json" ? "application/json;charset=utf-8" : "text/markdown;charset=utf-8";
+          triggerDownload(slug + ext, text, mime);
+        });
+
+        document.getElementById("btnModalCloseTop").addEventListener("click", closeModal);
+        document.getElementById("btnModalCloseBottom").addEventListener("click", closeModal);
+        document.getElementById("ioModal").addEventListener("click", (e) => {
+          if (e.target.id === "ioModal") closeModal();
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        populateSelectors();
+        attachEventListeners();
+        renderSynthesizerInputs();
+        renderSynthesizedBrief();
+        renderLibraryView();
+        renderCatalogView();
+        renderMatrixView();
+        switchTab(state.activeTab || "synthesizer");
+      });
+    })();
+  </script>
+</body>
+</html>
